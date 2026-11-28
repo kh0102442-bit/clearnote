@@ -22,6 +22,7 @@
 
 import { ChatCore } from './chat-core.js';
 import { ChatSelect } from './chat-select.js';
+import { ChatFiles } from './chat-files.js';
 const { CHAT_STATUS, MESSAGE_STATE, CHAT_LIMITS } = ChatCore.constants;
 
 /* ---------- ثوابت الواجهة ---------- */
@@ -1977,6 +1978,7 @@ function getMessageRow(m, c, reason) {
   }
   row._m = m;
   ChatSelect.attach(row, m);
+   ChatFiles.attach(row, m);
   row.classList.toggle('is-mine', !!m.mine);
   row.classList.toggle('is-theirs', !m.mine);
   row.classList.toggle('is-join-prev', !!c.joinPrev);
