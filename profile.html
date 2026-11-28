@@ -1,1260 +1,2431 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<!-- ===== الجزء 1 من 4: الرأس والتنسيقات ===== -->
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#152741">
 <title>ClearNote — الملف الشخصي</title>
+<link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
-  :root { --white: #ffffff; --muted: #5b6472; }
-  html, body { background: var(--bg); font-family: var(--font-ar); margin: 0; padding: 0; padding-bottom: 90px; }
-
-  .topbar { position: sticky; top: 0; z-index: 100; background: var(--navy); color: white; display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.15); }
-  .topbar-title { font-weight: 800; font-size: 15px; letter-spacing: 0.5px; }
-  .icon-btn { width: 38px; height: 38px; border-radius: 10px; background: rgba(255,255,255,0.1); border: none; color: white; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: 0.15s; }
-  .icon-btn:active { background: rgba(255,255,255,0.25); transform: scale(0.95); }
-
-  /* ===== Cover ===== */
-  .cover { height: 150px; background: linear-gradient(135deg, #152741 0%, #2a3f5f 55%, #a8741a 200%); position: relative; overflow: hidden; }
-  .cover::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 80% 20%, rgba(201,164,74,.32) 0%, transparent 55%), radial-gradient(circle at 20% 80%, rgba(21,39,65,.5) 0%, transparent 60%); }
-
-  /* ===== Hero Card ===== */
-  .hero-wrap { max-width: 900px; margin: 0 auto; padding: 0 16px; position: relative; }
-  .hero-card {
-    background: #fff;
-    border-radius: 22px;
-    padding: 16px 18px 18px;
-    box-shadow: 0 10px 32px rgba(21,39,65,0.12);
-    margin-top: -58px;
-    position: relative;
-    z-index: 2;
+  /* ===== الألوان والمتغيرات ===== */
+  :root {
+    --pf-navy: var(--navy, #152741);
+    --pf-navy-2: #22385a;
+    --pf-gold: var(--accent, #a8741a);
+    --pf-bg: var(--bg, #f4f6fa);
+    --pf-card: var(--card, #ffffff);
+    --pf-line: var(--line, #e2e8f0);
+    --pf-line-soft: var(--line-soft, #eef2f6);
+    --pf-text: var(--text, #1f2937);
+    --pf-muted: var(--text-muted, #5b6472);
+    --pf-light: var(--text-light, #8594a6);
+    --pf-green: var(--green, #1f8a55);
+    --pf-red: var(--red, #c0392b);
+    --pf-blue: #1da1f2;
+    --pf-font: var(--font-ar, 'Segoe UI', Tahoma, Arial, sans-serif);
+    --pf-shadow: 0 10px 30px rgba(21, 39, 65, 0.10);
   }
-  .hero-top {
-    display: flex;
-    gap: 14px;
-    align-items: flex-end;
-    margin-top: -58px;
+
+  /* ===== أساسيات ===== */
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; padding: 0; margin: -1px; }
+  html, body { margin: 0; background: var(--pf-bg); color: var(--pf-text); font-family: var(--pf-font); -webkit-tap-highlight-color: transparent; }
+  body { min-height: 100vh; min-height: 100dvh; padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+  button, input, textarea { font-family: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid rgba(29, 161, 242, 0.55); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   }
+
+  /* ===== الشريط العلوي ===== */
+  .topbar { position: sticky; top: 0; z-index: 50; height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; background: var(--pf-navy); color: #fff; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.14); }
+  .topbar-title { font-weight: 800; font-size: 15px; letter-spacing: 0.3px; }
+  .icon-btn { width: 40px; height: 40px; border-radius: 12px; border: 0; background: rgba(255, 255, 255, 0.1); color: #fff; display: grid; place-items: center; font-size: 15px; transition: background 0.15s, transform 0.15s; }
+  .icon-btn:hover { background: rgba(255, 255, 255, 0.18); }
+  .icon-btn:active { transform: scale(0.95); }
+
+  /* ===== الغلاف والبطاقة الرئيسية ===== */
+  .cover { height: 150px; background: linear-gradient(135deg, #152741 0%, #22385a 55%, #a8741a 160%); position: relative; overflow: hidden; }
+  .cover::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 82% 20%, rgba(201, 164, 74, 0.30) 0%, transparent 55%), radial-gradient(circle at 18% 85%, rgba(21, 39, 65, 0.45) 0%, transparent 60%); }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 14px; }
+  .hero { position: relative; z-index: 2; margin-top: -64px; padding: 0 18px 18px; background: var(--pf-card); border: 1px solid var(--pf-line-soft); border-radius: 22px; box-shadow: var(--pf-shadow); }
+  .hero-top { display: flex; align-items: flex-end; gap: 14px; margin-top: -52px; }
   .avatar-wrap { position: relative; flex-shrink: 0; }
-  .avatar-large {
-    width: 104px; height: 104px;
-    border-radius: 50%;
-    border: 5px solid #fff;
-    background: linear-gradient(135deg, #152741, #a8741a);
-    box-shadow: 0 10px 28px rgba(21,39,65,0.22);
-    overflow: hidden;
-    display: flex; align-items: center; justify-content: center;
-    color: #fff; font-size: 40px; font-weight: 800;
-    font-family: 'El Messiri', serif;
-  }
-  .avatar-large img { width: 100%; height: 100%; object-fit: cover; }
-  .avatar-edit-btn {
-    position: absolute; bottom: 2px; left: 2px;
-    width: 34px; height: 34px; border-radius: 50%;
-    background: var(--navy); color: #fff;
-    border: 3px solid #fff;
-    display: none; align-items: center; justify-content: center;
-    font-size: 12px; cursor: pointer;
-    box-shadow: 0 2px 8px rgba(0,0,0,.25);
-  }
-  .avatar-edit-btn.show { display: flex; }
-
-  .hero-info { flex: 1; min-width: 0; padding-bottom: 4px; }
-  .hero-name {
-    font-family: 'El Messiri', serif;
-    font-size: 23px;
-    font-weight: 700;
-    color: #152741;
-    margin: 0 0 6px;
-    line-height: 1.25;
-    word-break: break-word;
-  }
-  .hero-username {
-    font-size: 12.5px;
-    color: #8899aa;
-    margin-bottom: 8px;
-    font-weight: 600;
-  }
-  .hero-badges { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-
-  /* Badges */
-  .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 800; letter-spacing: 0.5px; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,0.08); font-family: 'Inter', 'Cairo', sans-serif; }
+  .avatar-large { width: 104px; height: 104px; padding: 0; border-radius: 50%; border: 5px solid #fff; background: linear-gradient(135deg, #152741, #a8741a); color: #fff; font-family: 'El Messiri', serif; font-size: 40px; font-weight: 700; display: grid; place-items: center; overflow: hidden; box-shadow: 0 10px 26px rgba(21, 39, 65, 0.22); cursor: zoom-in; }
+  .avatar-large img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .avatar-edit { position: absolute; left: 0; bottom: 2px; width: 34px; height: 34px; border-radius: 50%; border: 3px solid #fff; background: var(--pf-navy); color: #fff; display: grid; place-items: center; font-size: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25); }
+  .hero-id { flex: 1; min-width: 0; padding-bottom: 6px; }
+  .hero-name { font-family: 'El Messiri', serif; font-size: clamp(20px, 4.8vw, 24px); font-weight: 700; color: var(--pf-navy); margin: 0; line-height: 1.3; overflow-wrap: anywhere; }
+  .user-copy { background: none; border: 0; padding: 2px 0; color: var(--pf-light); font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+  .user-copy:hover { color: var(--pf-navy); }
+  .badges { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; }
+  .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 800; letter-spacing: 0.4px; white-space: nowrap; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08); }
   .badge-founder { background: linear-gradient(135deg, #d4af37, #f4e5b1); color: #4a2f0a; border: 1px solid #b8912f; }
   .badge-admin { background: linear-gradient(135deg, #7b1818, #b91c1c); color: #fff; border: 1px solid #5a0f0f; }
   .badge-doctor { background: linear-gradient(135deg, #4a148c, #7b1fa2); color: #fff; border: 1px solid #38006b; }
   .badge-ta { background: linear-gradient(135deg, #0d47a1, #1976d2); color: #fff; border: 1px solid #002171; }
   .badge-student { background: linear-gradient(135deg, #37474f, #546e7a); color: #fff; border: 1px solid #263238; }
-  .verified-mark { display: inline-flex; align-items: center; color: #1da1f2; font-size: 16px; }
+  .verified-mark { color: var(--pf-blue); font-size: 16px; display: inline-flex; align-items: center; }
+  .verify-pill { display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: 20px; font-size: 11px; font-weight: 800; background: linear-gradient(135deg, rgba(29, 161, 242, 0.10), rgba(29, 161, 242, 0.18)); color: #1565c0; border: 1px solid rgba(29, 161, 242, 0.35); transition: transform 0.2s, box-shadow 0.2s; }
+  button.verify-pill:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(29, 161, 242, 0.22); }
+  .verify-pill.is-pending { background: rgba(251, 191, 36, 0.16); color: #92400e; border-color: rgba(251, 191, 36, 0.45); }
+  .bio { margin: 14px 2px 0; font-size: 14px; line-height: 1.7; color: var(--pf-text); white-space: pre-line; overflow-wrap: anywhere; }
+  .bio.is-empty { color: var(--pf-light); font-style: italic; font-size: 13px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 12px; color: var(--pf-muted); font-size: 12.5px; }
+  .chips span { display: inline-flex; align-items: center; gap: 6px; }
+  .chips i { color: var(--pf-gold); }
 
-  /* Verify pill */
-  .verify-pill {
-    display: inline-flex; align-items: center; gap: 4px;
-    padding: 3px 10px; border-radius: 20px;
-    font-size: 10.5px; font-weight: 800; letter-spacing: 0.3px;
-    background: linear-gradient(135deg, rgba(29,161,242,0.1), rgba(29,161,242,0.18));
-    color: #1565c0;
-    border: 1px solid rgba(29,161,242,0.35);
-    cursor: pointer;
-    transition: all 0.25s;
-    position: relative; overflow: hidden;
-    font-family: 'Cairo', sans-serif;
-    animation: verifyPulse 3s infinite;
-  }
-  .verify-pill:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(29,161,242,0.25); }
-  .verify-pill.pending { background: linear-gradient(135deg, rgba(251,191,36,0.12), rgba(251,191,36,0.22)); color: #92400e; border-color: rgba(251,191,36,0.45); cursor: default; animation: none; }
-  @keyframes verifyPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(29,161,242,0.25); } 50% { box-shadow: 0 0 0 5px rgba(29,161,242,0.03); } }
+  /* ===== اكتمال الملف ===== */
+  .complete { display: block; width: 100%; text-align: start; margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: #f5f8fc; border: 1px solid var(--pf-line-soft); color: var(--pf-text); transition: border-color 0.2s; }
+  .complete:hover { border-color: var(--pf-navy); }
+  .complete-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 800; color: var(--pf-navy); margin-bottom: 8px; }
+  .bar { height: 7px; border-radius: 99px; background: #e2e8f0; overflow: hidden; }
+  .bar-fill { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #1da1f2, #0d8ddb); transition: width 0.4s ease; }
+  .complete-hint { margin-top: 7px; font-size: 11.5px; color: var(--pf-muted); }
 
-  /* Bio & meta */
-  .bio-text { color: var(--text); font-size: 14px; line-height: 1.65; margin: 14px 0 10px; padding: 0 4px; }
-  .bio-empty { color: var(--text-muted); font-style: italic; font-size: 13px; }
-  .meta-info { display: flex; gap: 16px; flex-wrap: wrap; color: var(--text-muted); font-size: 12px; padding: 0 4px 4px; }
-  .meta-info span { display: inline-flex; align-items: center; gap: 5px; }
-  .meta-info i { color: var(--navy); font-size: 12px; }
-
-  /* Actions */
-  .actions-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; padding: 0 4px; }
-  .btn { padding: 10px 18px; border-radius: 10px; font-family: inherit; font-weight: 800; font-size: 13.5px; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: 0.15s; }
+  /* ===== الأزرار ===== */
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .btn { padding: 10px 16px; border-radius: 12px; border: 1.5px solid transparent; font-weight: 800; font-size: 13.5px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; transition: transform 0.15s, background 0.15s, border-color 0.15s; }
   .btn:active { transform: scale(0.97); }
-  .btn:disabled { opacity: .85; cursor: default; }
-  .btn-primary { background: var(--navy); color: white; }
-  .btn-following { background: #e8f5e9; color: var(--green); border: 1px solid #c9e6d1; }
-  .btn-follow { background: var(--navy); color: white; }
-  .btn-outline { background: transparent; color: var(--navy); border: 2px solid var(--line); }
+  .btn:disabled { opacity: 0.6; cursor: default; transform: none; }
+  .btn-follow { background: var(--pf-navy); color: #fff; }
+  .btn-following { background: #e8f5e9; color: var(--pf-green); border-color: #c9e6d1; }
+  .btn-outline { background: transparent; color: var(--pf-navy); border-color: var(--pf-line); }
+  .btn-outline:hover { border-color: var(--pf-navy); }
+  .btn-ghost { background: #f2f5f9; color: var(--pf-navy); }
+  .btn-ghost:hover { background: #e8edf4; }
+  .btn-block { width: 100%; }
+  .btn-save { flex: 1; background: var(--pf-navy); color: #fff; padding: 14px; border-radius: 12px; font-size: 15px; }
+  .btn-cancel { flex: 1; background: #e9ecef; color: var(--pf-muted); padding: 14px; border-radius: 12px; font-size: 15px; }
+  .btn-danger { background: #fbeaea; color: var(--pf-red); border-color: #f0c6c6; padding: 13px; width: 100%; margin-top: 10px; }
+  .btn-danger-solid { flex: 1; background: var(--pf-red); color: #fff; padding: 14px; border-radius: 12px; font-size: 15px; }
 
-  /* Stats */
-  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--card); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; max-width: 480px; margin: 0 auto 20px; box-shadow: var(--sh-sm); }
-  .stat-cell { padding: 14px 6px; text-align: center; cursor: pointer; border-left: 1px solid var(--line-soft); transition: 0.15s; }
-  .stat-cell:first-child { border-left: none; cursor: default; }
-  .stat-cell:hover { background: #fafbfc; }
-  .stat-cell b { font-size: 20px; color: var(--navy); font-weight: 800; display: block; font-family: 'El Messiri', serif; }
-  .stat-cell span { font-size: 12px; color: var(--text-muted); font-weight: 700; }
+  /* ===== أوضاع العرض ===== */
+  .mode-switch { display: flex; gap: 4px; max-width: 440px; margin: 14px auto 0; padding: 4px; background: var(--pf-card); border: 1px solid var(--pf-line); border-radius: 14px; }
+  .mode-switch button { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 8px; border: 0; border-radius: 10px; background: transparent; color: var(--pf-muted); font-weight: 800; font-size: 12.5px; transition: background 0.15s, color 0.15s; }
+  .mode-switch button.active { background: var(--pf-navy); color: #fff; }
 
-  /* Tabs */
-  .tabs-bar { display: flex; gap: 4px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 4px; margin-bottom: 18px; overflow-x: auto; }
-  .tab-btn { padding: 10px 18px; border-radius: 8px; background: transparent; border: none; font-family: inherit; font-weight: 800; font-size: 13px; color: var(--text-muted); cursor: pointer; white-space: nowrap; transition: 0.15s; }
-  .tab-btn.active { background: var(--navy); color: white; }
+  /* ===== الإحصائيات ===== */
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); max-width: 480px; margin: 16px auto 0; background: var(--pf-card); border: 1px solid var(--pf-line); border-radius: 16px; overflow: hidden; box-shadow: 0 2px 8px rgba(21, 39, 65, 0.04); }
+  .stat { padding: 14px 6px; text-align: center; border: 0; border-inline-start: 1px solid var(--pf-line-soft); background: none; color: inherit; transition: background 0.15s; }
+  .stat:first-child { border-inline-start: 0; }
+  .stat:not(:disabled):hover { background: #fafbfc; }
+  .stat b { display: block; font-family: 'El Messiri', serif; font-size: 20px; color: var(--pf-navy); font-weight: 700; }
+  .stat span { font-size: 12px; color: var(--pf-muted); font-weight: 700; }
 
-  .tab-pane { display: none; }
-  .tab-pane.active { display: block; animation: fadeIn 0.2s ease; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  /* ===== التبويبات ===== */
+  .tabs { display: flex; gap: 4px; margin: 18px 0 14px; padding: 4px; background: var(--pf-card); border: 1px solid var(--pf-line); border-radius: 14px; overflow-x: auto; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { flex: 1 0 auto; padding: 10px 14px; border: 0; border-radius: 10px; background: transparent; color: var(--pf-muted); font-weight: 800; font-size: 13px; white-space: nowrap; transition: background 0.15s, color 0.15s; }
+  .tab.active { background: var(--pf-navy); color: #fff; }
+  .pane { display: none; }
+  .pane.active { display: block; animation: pfIn 0.22s ease; }
+  @keyframes pfIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-  .empty-block { text-align: center; padding: 50px 20px; color: var(--text-muted); background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
-  .empty-block i { font-size: 44px; color: var(--line); display: block; margin-bottom: 12px; }
-  .empty-block h3 { margin: 0 0 4px; font-size: 15px; color: var(--navy); }
-  .empty-block p { margin: 0; font-size: 13px; }
+  /* ===== البطاقات والحقول ===== */
+  .empty { text-align: center; padding: 46px 20px; color: var(--pf-muted); background: var(--pf-card); border: 1px solid var(--pf-line); border-radius: 16px; }
+  .empty i { font-size: 42px; color: #cdd5e0; display: block; margin-bottom: 12px; }
+  .empty h3 { margin: 0 0 4px; font-size: 15px; color: var(--pf-navy); }
+  .empty p { margin: 0; font-size: 13px; }
+  .msg { text-align: center; padding: 20px; color: var(--pf-muted); font-size: 13.5px; margin: 0; }
+  .msg.is-error { color: var(--pf-red); }
+  .card { background: var(--pf-card); border: 1px solid var(--pf-line); border-radius: 16px; padding: 16px; margin-bottom: 12px; }
+  .card-title { margin: 0 0 8px; font-size: 14px; color: var(--pf-navy); font-weight: 800; display: flex; align-items: center; gap: 8px; }
+  .card-title i { color: var(--pf-gold); }
+  .field { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 11px 0; border-bottom: 1px dashed var(--pf-line-soft); font-size: 13.5px; }
+  .field:last-child { border-bottom: 0; }
+  .field-ico { width: 22px; text-align: center; color: var(--pf-gold); flex-shrink: 0; }
+  .field-label { min-width: 84px; color: var(--pf-muted); font-weight: 700; flex-shrink: 0; }
+  .field-value { flex: 1; min-width: 0; color: var(--pf-navy); font-weight: 700; overflow-wrap: anywhere; }
+  .field-value.is-masked { color: #a0aec0; font-style: italic; font-weight: 600; }
+  .field-value.is-mono { font-family: ui-monospace, Consolas, monospace; direction: ltr; text-align: end; font-size: 12.5px; }
+  .mini { width: 30px; height: 30px; flex-shrink: 0; border-radius: 9px; border: 1px solid var(--pf-line); background: #fafbfc; color: var(--pf-muted); display: grid; place-items: center; font-size: 12px; transition: background 0.15s; }
+  .mini:hover { background: #eef2f7; }
+  .mini.public { color: #1f6b45; border-color: #c9e6d1; }
+  .mini.followers { color: #0d47a1; border-color: #b6c9f0; }
+  .mini.private { color: #7b1818; border-color: #f0c6c6; }
+  .history-cta { width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 12px; margin-top: 2px; background: transparent; border: 2px dashed var(--pf-line); border-radius: 14px; color: var(--pf-navy); font-weight: 800; font-size: 13px; transition: border-color 0.15s, background 0.15s; }
+  .history-cta:hover { border-color: var(--pf-navy); background: #f3f6fb; }
+  .history-item { background: #fafbfc; border: 1px solid var(--pf-line); border-radius: 12px; padding: 12px; margin-bottom: 8px; }
+  .history-item .hi-field { font-weight: 800; color: var(--pf-navy); font-size: 13px; margin-bottom: 6px; }
+  .history-item .hi-change { font-size: 12px; line-height: 1.7; overflow-wrap: anywhere; }
+  .history-item .hi-old { color: var(--pf-red); text-decoration: line-through; opacity: 0.75; }
+  .history-item .hi-new { color: var(--pf-green); font-weight: 700; }
+  .history-item .hi-time { font-size: 10.5px; color: var(--pf-light); margin-top: 6px; }
 
-  /* ===== About Tab — Field List ===== */
-  .info-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; margin-bottom: 12px; }
-  .info-card h4 { margin: 0 0 12px; font-size: 14px; color: var(--navy); font-weight: 800; display: flex; align-items: center; gap: 8px; }
+  /* ===== الاشتراكات ===== */
+  .sub-card { display: block; width: 100%; text-align: start; background: var(--pf-card); border: 1px solid var(--pf-line); border-radius: 16px; padding: 14px; margin-bottom: 10px; color: var(--pf-text); transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s; }
+  .sub-card:hover { border-color: var(--pf-navy); box-shadow: 0 6px 18px rgba(21, 39, 65, 0.10); transform: translateY(-1px); }
+  .sub-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
+  .sub-title { font-weight: 800; color: var(--pf-navy); font-size: 15px; line-height: 1.4; }
+  .sub-days { font-size: 11.5px; font-weight: 800; padding: 4px 10px; border-radius: 20px; background: #e8f5e9; color: var(--pf-green); white-space: nowrap; }
+  .sub-days.warn { background: #fbeaea; color: var(--pf-red); }
+  .sub-days.danger { background: #fef3c7; color: #92400e; }
+  .sub-meta { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 11.5px; color: var(--pf-muted); }
+  .sub-meta span { display: inline-flex; align-items: center; gap: 5px; }
+  .sub-meta i { color: var(--pf-gold); }
+  .sub-go { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 11.5px; font-weight: 800; color: var(--pf-navy); }
 
-  .field-row {
-    display: flex; align-items: center; gap: 10px;
-    padding: 11px 0;
-    border-bottom: 1px dashed var(--line-soft);
-    font-size: 13.5px;
-    min-height: 44px;
+  /* ===== الأجهزة ===== */
+  .device { background: #f8f9fb; border: 1px solid var(--pf-line); border-radius: 12px; padding: 12px; margin-bottom: 8px; }
+  .device.is-this { border-color: var(--pf-green); background: #e8f5e9; }
+  .device-ua { font-size: 11.5px; color: var(--pf-muted); direction: ltr; text-align: start; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 6px; }
+  .device-st { font-size: 12px; font-weight: 700; }
+  .device-st.ok { color: var(--pf-green); }
+  .device-st.pending { color: var(--pf-gold); }
+  .device-st.blocked { color: var(--pf-red); }
+  .primary { display: inline-flex; align-items: center; gap: 4px; margin-inline-end: 6px; background: linear-gradient(135deg, #d4af37, #c9a44a); color: #4a2f0a; font-size: 9.5px; padding: 2px 8px; border-radius: 10px; font-weight: 800; }
+
+  /* ===== الدعم وحول البرنامج (هادئة وغير بارزة) ===== */
+  .foot { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 26px 0 6px; }
+  .foot-card { display: flex; align-items: center; gap: 10px; padding: 12px; border: 1px dashed var(--pf-line); border-radius: 14px; background: transparent; color: var(--pf-navy); text-align: start; transition: border-color 0.2s, background 0.2s; }
+  .foot-card:hover { border-color: var(--pf-navy); background: #fbfcfe; }
+  .foot-card b { display: block; font-size: 12.5px; font-weight: 800; }
+  .foot-card small { display: block; font-size: 11px; color: var(--pf-light); font-weight: 600; margin-top: 2px; }
+  .foot-card.about b { background: linear-gradient(90deg, var(--pf-navy), var(--pf-gold)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .foot-ico { width: 34px; height: 34px; border-radius: 11px; background: linear-gradient(135deg, #eef3fb, #f7f1e3); color: var(--pf-navy); display: grid; place-items: center; flex-shrink: 0; }
+  .foot-meta { grid-column: 1 / -1; text-align: center; font-size: 11px; color: var(--pf-light); letter-spacing: 0.3px; }
+  @media (max-width: 520px) { .foot { grid-template-columns: 1fr; } }
+
+  /* ===== الشريط السفلي ===== */
+  .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; height: calc(62px + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px); display: flex; background: var(--pf-card); border-top: 1px solid var(--pf-line); box-shadow: 0 -2px 12px rgba(21, 39, 65, 0.06); }
+  .bottom-nav a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--pf-light); text-decoration: none; font-size: 10.5px; font-weight: 700; position: relative; }
+  .bottom-nav a i { font-size: 18px; }
+  .bottom-nav a.active { color: var(--pf-navy); }
+  .bottom-nav a.active::before { content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 28px; height: 3px; border-radius: 0 0 3px 3px; background: var(--pf-gold); }
+  @media (min-width: 760px) {
+    body { padding-bottom: 0; padding-right: 84px; }
+    .bottom-nav { top: 0; bottom: 0; left: auto; right: 0; width: 84px; height: auto; padding: 12px 0; flex-direction: column; border-top: 0; border-left: 1px solid var(--pf-line); }
+    .bottom-nav a { flex: 0 0 auto; padding: 12px 0; }
+    .bottom-nav a.active::before { top: 50%; left: 0; width: 3px; height: 28px; transform: translateY(-50%); border-radius: 0 3px 3px 0; }
   }
-  .field-row:last-child { border-bottom: none; }
-  .field-row .field-icon { color: var(--accent); width: 20px; text-align: center; font-size: 14px; }
-  .field-row .field-label { color: var(--text-muted); font-weight: 700; flex-shrink: 0; min-width: 90px; }
-  .field-row .field-value { color: var(--navy); font-weight: 700; flex: 1; text-align: left; word-break: break-word; direction: rtl; }
-  .field-row .field-value.masked { color: #a0aec0; font-style: italic; }
-  .field-row .field-value.mono { font-family: monospace; direction: ltr; text-align: left; font-size: 12.5px; }
 
-  .privacy-btn {
-    width: 30px; height: 30px; border-radius: 8px;
-    border: 1px solid var(--line); background: #fafbfc;
-    cursor: pointer; font-size: 12px;
-    display: flex; align-items: center; justify-content: center;
-    transition: 0.15s; flex-shrink: 0;
+  /* ===== النوافذ ===== */
+  .overlay { position: fixed; inset: 0; z-index: 1000; display: none; align-items: flex-end; justify-content: center; background: rgba(10, 18, 32, 0.55); backdrop-filter: blur(3px); }
+  .overlay.active { display: flex; }
+  .sheet { width: 100%; max-width: 540px; max-height: 92vh; max-height: 92dvh; overflow-y: auto; padding: 18px 18px calc(18px + env(safe-area-inset-bottom, 0px)); background: var(--pf-card); border-radius: 22px 22px 0 0; animation: sheetUp 0.22s ease; }
+  .sheet h3 { margin: 0 0 14px; text-align: center; font-size: 17px; font-weight: 800; color: var(--pf-navy); }
+  .sheet-sm { max-width: 420px; }
+  .grab { display: block; width: 44px; height: 5px; margin: -6px auto 14px; border-radius: 9px; background: #d5dbe5; }
+  @keyframes sheetUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  @media (min-width: 640px) {
+    .overlay { align-items: center; padding: 20px; }
+    .sheet { max-height: 88vh; border-radius: 20px; animation: popIn 0.2s ease; }
+    .grab { display: none; }
   }
-  .privacy-btn:hover { background: #f0f2f5; }
-  .privacy-btn.public { color: #1f6b45; border-color: #c9e6d1; }
-  .privacy-btn.followers { color: #0d47a1; border-color: #b6c9f0; }
-  .privacy-btn.private { color: #7b1818; border-color: #f0c6c6; }
-
-  .history-cta {
-    display: flex; align-items: center; justify-content: center; gap: 8px;
-    width: 100%; padding: 12px; margin-top: 4px;
-    background: transparent; border: 2px dashed var(--line);
-    border-radius: 12px; cursor: pointer;
-    color: var(--navy); font-weight: 800; font-size: 13px;
-    font-family: inherit;
-    transition: 0.15s;
-  }
-  .history-cta:hover { border-color: var(--navy); background: #eef2fa; }
-
-  /* Subscriptions */
-  .sub-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 10px; cursor: pointer; transition: 0.18s; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
-  .sub-card:hover { border-color: var(--navy); box-shadow: 0 4px 14px rgba(21,39,65,.12); transform: translateY(-1px); }
-  .sub-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 10px; }
-  .sub-card-title { font-weight: 800; color: var(--navy); font-size: 15px; line-height: 1.4; flex: 1; }
-  .sub-card-days { font-size: 11.5px; font-weight: 800; padding: 4px 10px; border-radius: 20px; background: #e8f5e9; color: var(--green); white-space: nowrap; }
-  .sub-card-days.warn { background: #fbeaea; color: var(--red); }
-  .sub-card-days.danger { background: #fef3c7; color: #92400e; }
-  .sub-card-meta { display: flex; gap: 12px; flex-wrap: wrap; font-size: 11.5px; color: var(--text-muted); }
-  .sub-card-meta span { display: inline-flex; align-items: center; gap: 5px; }
-  .sub-card-meta i { color: var(--accent); font-size: 11px; }
-  .sub-card-arrow { margin-top: 10px; font-size: 11.5px; color: var(--navy); font-weight: 800; display: flex; align-items: center; gap: 4px; }
-
-  /* Devices */
-  .device-item { background: #f8f9fa; border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 8px; }
-  .device-item .ua { font-size: 11.5px; color: var(--text-muted); direction: ltr; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 6px; }
-  .device-item .st { font-size: 12px; font-weight: 700; }
-  .device-item .st.ok { color: var(--green); }
-  .device-item .st.pending { color: var(--accent); }
-  .device-item .st.blocked { color: var(--red); }
-  .device-item.this-device { border-color: var(--green); background: #e8f5e9; }
-  .device-item .primary-badge { display: inline-block; background: linear-gradient(135deg,#d4af37,#c9a44a); color: #4a2f0a; font-size: 9.5px; padding: 2px 8px; border-radius: 10px; font-weight: 800; margin-right: 6px; }
-
-  /* Modals */
-  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none; align-items: flex-end; z-index: 1000; }
-  .modal-overlay.active { display: flex; }
-  .modal-box { background: var(--card); border-radius: 22px 22px 0 0; width: 100%; max-width: 520px; margin: 0 auto; padding: 22px 18px; max-height: 92vh; overflow-y: auto; animation: slideUp 0.25s ease; }
-  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
-  .modal-box h3 { margin: 0 0 14px; color: var(--navy); font-size: 17px; text-align: center; }
-  .form-group { margin-bottom: 14px; }
-  .form-group label { display: block; font-size: 13px; font-weight: 800; color: var(--navy); margin-bottom: 6px; }
-  .form-group input, .form-group textarea { width: 100%; padding: 12px; border: 2px solid var(--line); border-radius: 10px; font-family: inherit; font-size: 14px; background: #fafbfc; box-sizing: border-box; }
-  .form-group textarea { resize: vertical; min-height: 80px; }
-  .form-group input:disabled { background: #f0f2f5; color: #8899aa; cursor: not-allowed; }
-  .form-hint { font-size: 11.5px; color: var(--text-muted); margin-top: 4px; }
+  @keyframes popIn { from { transform: scale(0.97); opacity: 0; } to { transform: scale(1); opacity: 1; } }
   .modal-actions { display: flex; gap: 10px; margin-top: 16px; }
-  .btn-save { flex: 1; background: var(--navy); color: white; border: none; padding: 14px; border-radius: 10px; font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
-  .btn-save:disabled { opacity: 0.6; cursor: wait; }
-  .btn-cancel { flex: 1; background: #e9ecef; color: var(--text-muted); border: none; padding: 14px; border-radius: 10px; font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
-  .btn-danger { width: 100%; background: #fbeaea; color: var(--red); border: 1px solid #f0c6c6; padding: 14px; border-radius: 10px; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer; margin-top: 10px; }
-
-  .settings-list { display: flex; flex-direction: column; gap: 8px; }
-  .settings-item { background: #fafbfc; border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; transition: 0.15s; }
-  .settings-item:hover { background: #f0f2f5; }
-  .settings-item .si-text { font-weight: 700; color: var(--navy); font-size: 14px; display: flex; align-items: center; gap: 10px; }
-  .settings-item .si-text i { color: var(--accent); width: 20px; text-align: center; }
-  .settings-item .si-arrow { color: var(--text-muted); font-size: 12px; }
-
-  .avatar-preview-wrap { display: flex; justify-content: center; margin-bottom: 16px; position: relative; }
-  .avatar-preview { width: 100px; height: 100px; border-radius: 50%; background: linear-gradient(135deg, #152741, #a8741a); color: white; font-size: 38px; font-weight: 800; display: flex; align-items: center; justify-content: center; overflow: hidden; border: 3px solid var(--line); }
+  .modal-actions > * { flex: 1; }
+  .field-group { margin-bottom: 14px; }
+  .field-group > label { display: block; font-size: 13px; font-weight: 800; color: var(--pf-navy); margin-bottom: 6px; }
+  .input { width: 100%; padding: 12px; border: 2px solid var(--pf-line); border-radius: 12px; background: #fafbfc; color: var(--pf-text); font-size: 14px; }
+  .input:focus { outline: none; border-color: var(--pf-blue); background: #fff; }
+  .input:disabled { background: #f0f2f5; color: var(--pf-light); cursor: not-allowed; }
+  textarea.input { resize: vertical; min-height: 84px; }
+  .hint { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--pf-muted); margin-top: 5px; }
+  .menu { display: flex; flex-direction: column; gap: 8px; }
+  .menu-item { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 14px; border: 1px solid var(--pf-line); border-radius: 12px; background: #fafbfc; color: var(--pf-navy); font-weight: 700; font-size: 14px; text-align: start; transition: background 0.15s; }
+  .menu-item:hover { background: #f0f3f8; }
+  .menu-txt { display: inline-flex; align-items: center; gap: 10px; }
+  .menu-txt i { width: 20px; text-align: center; color: var(--pf-gold); }
+  .chev { color: var(--pf-light); font-size: 12px; }
+  .avatar-edit-row { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; }
+  .avatar-preview-wrap { position: relative; width: 96px; height: 96px; flex-shrink: 0; }
+  .avatar-preview { width: 96px; height: 96px; border-radius: 50%; border: 3px solid var(--pf-line); background: linear-gradient(135deg, #152741, #a8741a); color: #fff; font-size: 36px; font-weight: 800; display: grid; place-items: center; overflow: hidden; }
   .avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
-  .avatar-progress { position: absolute; inset: 0; margin: auto; width: 100px; height: 100px; border-radius: 50%; background: rgba(21,39,65,0.75); color: white; font-size: 14px; font-weight: 700; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 6px; }
+  .avatar-progress { position: absolute; inset: 0; border-radius: 50%; background: rgba(21, 39, 65, 0.78); color: #fff; font-size: 12px; font-weight: 700; display: none; align-items: center; justify-content: center; flex-direction: column; gap: 6px; }
   .avatar-progress.show { display: flex; }
+  .avatar-edit-side { flex: 1; min-width: 160px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+  .user-row { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 4px; border: 0; border-bottom: 1px solid var(--pf-line-soft); background: none; text-align: start; color: inherit; }
+  .user-row:last-child { border-bottom: 0; }
+  .user-row:hover .u-name { color: var(--pf-blue); }
+  .u-av { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, #152741, #a8741a); color: #fff; font-weight: 800; font-size: 16px; display: grid; place-items: center; flex-shrink: 0; overflow: hidden; }
+  .u-av img { width: 100%; height: 100%; object-fit: cover; }
+  .u-info { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .u-name { font-weight: 800; color: var(--pf-navy); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .u-sub { font-size: 12px; color: var(--pf-muted); }
 
-  /* Bottom Nav */
-  .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 64px; background: var(--card); border-top: 1px solid var(--line); display: flex; z-index: 100; padding-bottom: env(safe-area-inset-bottom, 0); box-shadow: 0 -2px 12px rgba(21,39,65,.06); }
-  .bottom-nav a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: var(--text-light); text-decoration: none; font-size: 10.5px; font-weight: 700; position: relative; }
-  .bottom-nav a i { font-size: 19px; }
-  .bottom-nav a.active { color: var(--navy); }
-  .bottom-nav a.active::before { content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 28px; height: 3px; background: var(--accent); border-radius: 0 0 3px 3px; }
+  /* ===== صورة كاملة ===== */
+  .lightbox { position: fixed; inset: 0; z-index: 1100; display: none; align-items: center; justify-content: center; padding: 24px; background: rgba(0, 0, 0, 0.9); }
+  .lightbox.active { display: flex; }
+  .lightbox img { max-width: 100%; max-height: 86dvh; border-radius: 16px; object-fit: contain; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); }
+  .lb-close { position: absolute; top: 14px; right: 14px; width: 42px; height: 42px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.14); color: #fff; font-size: 16px; display: grid; place-items: center; }
 
-  .user-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line-soft); cursor: pointer; }
-  .user-row:last-child { border-bottom: none; }
-  .user-row .u-av { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, #152741, #a8741a); color: white; font-weight: 800; font-size: 16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; }
-  .user-row .u-av img { width: 100%; height: 100%; object-fit: cover; }
-  .user-row .u-info { flex: 1; min-width: 0; }
-  .user-row .u-name { font-weight: 800; color: var(--navy); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .user-row .u-username { font-size: 12px; color: var(--text-muted); }
-
-  /* Carousel (verification) */
-  .verify-info-panel { background: linear-gradient(135deg, #e7f5ff, #f0f9ff); border: 1px solid #b6e0fe; border-radius: 14px; padding: 14px; margin-bottom: 16px; display: flex; align-items: flex-start; gap: 12px; }
-  .verify-info-panel .vi-icon { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #1da1f2, #0d8ddb); color: white; font-size: 18px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 4px 12px rgba(29,161,242,0.3); }
-  .verify-info-panel .vi-body h4 { margin: 0 0 4px; color: #0d47a1; font-size: 13.5px; font-weight: 800; }
-  .verify-info-panel .vi-body ul { margin: 0; padding: 0 16px 0 0; font-size: 12px; color: #1565c0; line-height: 1.75; }
-
-  .carousel-wrapper { position: relative; margin-bottom: 8px; }
-  .plan-carousel { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; padding: 12px 40px; scrollbar-width: none; -webkit-overflow-scrolling: touch; cursor: grab; }
-  .plan-carousel.dragging { cursor: grabbing; scroll-behavior: auto; }
+  /* ===== التوثيق والخطط ===== */
+  .verify-info { display: flex; align-items: flex-start; gap: 12px; padding: 14px; margin-bottom: 14px; border-radius: 14px; background: linear-gradient(135deg, #e7f5ff, #f0f9ff); border: 1px solid #b6e0fe; }
+  .vi-icon { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #1da1f2, #0d8ddb); color: #fff; display: grid; place-items: center; flex-shrink: 0; box-shadow: 0 4px 12px rgba(29, 161, 242, 0.3); }
+  .vi-body h4 { margin: 0 0 4px; color: #0d47a1; font-size: 13.5px; font-weight: 800; }
+  .vi-body ul { margin: 0; padding: 0 16px 0 0; font-size: 12px; color: #1565c0; line-height: 1.75; }
+  .role-banner { display: flex; gap: 12px; align-items: flex-start; padding: 16px; border-radius: 14px; background: linear-gradient(135deg, #ecfdf5, #f0fdf4); border: 1px solid #a7f3d0; margin-bottom: 16px; }
+  .role-banner .rb-ico { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, #10b981, #059669); color: #fff; display: grid; place-items: center; font-size: 19px; flex-shrink: 0; }
+  .role-banner h4 { margin: 0 0 6px; color: #065f46; font-size: 14px; font-weight: 800; }
+  .role-banner p { margin: 0; font-size: 12.5px; color: #047857; line-height: 1.7; }
+  .carousel-wrap { position: relative; }
+  .plan-carousel { position: relative; display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; padding: 14px 44px 12px; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; cursor: grab; }
   .plan-carousel::-webkit-scrollbar { display: none; }
-  .carousel-arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border-radius: 50%; background: var(--navy); color: white; border: none; cursor: pointer; z-index: 5; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 10px rgba(0,0,0,0.25); font-size: 12px; transition: 0.2s; }
-  .carousel-arrow:hover { background: var(--navy-dark); transform: translateY(-50%) scale(1.08); }
-  .carousel-arrow.left { left: -4px; }
-  .carousel-arrow.right { right: -4px; }
-  .plan-card-carousel { flex: 0 0 200px; scroll-snap-align: center; background: #fafbfc; border: 2px solid var(--line); border-radius: 16px; padding: 20px 14px; text-align: center; position: relative; transition: all 0.35s cubic-bezier(0.34, 1.4, 0.64, 1); opacity: 0.5; transform: scale(0.88); user-select: none; -webkit-user-select: none; }
-  .plan-card-carousel.selected { opacity: 1; transform: scale(1); border-color: #1da1f2; background: linear-gradient(160deg, #ffffff 0%, #f0f9ff 100%); box-shadow: 0 10px 28px rgba(29,161,242,0.28); }
-  .plan-card-carousel .plan-check { position: absolute; top: -10px; right: -10px; width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, #1da1f2, #0d8ddb); color: white; display: none; align-items: center; justify-content: center; font-size: 13px; box-shadow: 0 3px 10px rgba(29,161,242,0.5); border: 3px solid white; animation: popIn 0.35s cubic-bezier(0.34, 1.6, 0.64, 1); }
-  .plan-card-carousel.selected .plan-check { display: flex; }
-  @keyframes popIn { from { transform: scale(0) rotate(-180deg); } to { transform: scale(1) rotate(0); } }
-  .plan-popular { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg, var(--accent), #c9a44a); color: white; padding: 3px 12px; border-radius: 20px; font-size: 10px; font-weight: 800; white-space: nowrap; box-shadow: 0 2px 8px rgba(168,116,26,0.4); }
-  .carousel-dots { display: flex; justify-content: center; gap: 6px; margin: 12px 0 16px; }
-  .carousel-dots .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--line); transition: all 0.25s; cursor: pointer; }
-  .carousel-dots .dot.active { background: #1da1f2; width: 26px; border-radius: 4px; }
-  .plan-selected-info { background: linear-gradient(135deg, #f8f9fa, #f0f2f5); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; text-align: center; font-size: 13px; color: var(--text-muted); font-weight: 700; }
-  .plan-selected-info strong { color: var(--navy); font-size: 15px; }
-  .plan-selected-info .price-tag { color: #1da1f2; font-size: 18px; font-weight: 800; margin: 0 4px; }
+  .plan-carousel.dragging { cursor: grabbing; scroll-behavior: auto; scroll-snap-type: none; }
+  .plan-card { position: relative; flex: 0 0 190px; scroll-snap-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 20px 12px 16px; border: 2px solid var(--pf-line); border-radius: 18px; background: #fafbfc; color: var(--pf-text); opacity: 0.55; transform: scale(0.9); transition: transform 0.3s cubic-bezier(0.34, 1.3, 0.64, 1), opacity 0.3s, border-color 0.3s, box-shadow 0.3s; }
+  .plan-card.selected { opacity: 1; transform: scale(1); border-color: var(--pf-blue); background: linear-gradient(160deg, #ffffff 0%, #f0f9ff 100%); box-shadow: 0 12px 28px rgba(29, 161, 242, 0.25); }
+  .plan-check { position: absolute; top: -10px; right: -10px; width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, #1da1f2, #0d8ddb); color: #fff; display: none; align-items: center; justify-content: center; font-size: 13px; border: 3px solid #fff; }
+  .plan-card.selected .plan-check { display: flex; }
+  .plan-badge { position: absolute; top: -11px; left: 50%; transform: translateX(-50%); padding: 3px 12px; border-radius: 20px; background: linear-gradient(135deg, var(--pf-gold), #c9a44a); color: #fff; font-size: 10px; font-weight: 800; white-space: nowrap; }
+  .plan-name { margin-top: 6px; font-size: 15px; font-weight: 800; color: var(--pf-navy); }
+  .plan-price { font-family: 'El Messiri', serif; font-size: 32px; font-weight: 700; color: var(--pf-blue); line-height: 1.1; }
+  .plan-price small { font-family: inherit; font-size: 14px; font-weight: 600; color: var(--pf-muted); }
+  .plan-per { font-size: 12px; color: var(--pf-muted); }
+  .plan-save { font-size: 11px; font-weight: 800; color: var(--pf-green); background: #e8f5e9; padding: 4px 10px; border-radius: 12px; }
+  .carousel-arrow { position: absolute; top: 50%; transform: translateY(-50%); z-index: 5; width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--pf-navy); color: #fff; display: grid; place-items: center; font-size: 12px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22); }
+  .carousel-arrow.arrow-prev { right: 2px; }
+  .carousel-arrow.arrow-next { left: 2px; }
+  .carousel-dots { display: flex; justify-content: center; gap: 6px; margin: 10px 0 14px; }
+  .dot { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 50%; background: var(--pf-line); transition: all 0.25s; }
+  .dot.active { width: 26px; border-radius: 4px; background: var(--pf-blue); }
+  .plan-info { margin-bottom: 12px; padding: 12px 14px; text-align: center; font-size: 13px; color: var(--pf-muted); font-weight: 700; background: #f5f7fa; border: 1px solid var(--pf-line); border-radius: 12px; }
+  .plan-info strong { color: var(--pf-navy); font-size: 15px; }
+  .plan-info .price-tag { color: var(--pf-blue); font-size: 18px; font-weight: 800; margin: 0 4px; }
+  .opt { width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px; margin-bottom: 8px; border: 2px solid var(--pf-line); border-radius: 12px; background: #fafbfc; text-align: start; color: inherit; transition: border-color 0.15s, background 0.15s; }
+  .opt:hover { border-color: var(--pf-navy); }
+  .opt.active { border-color: var(--pf-blue); background: #e7f5ff; }
+  .opt-ico { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; flex-shrink: 0; }
+  .opt.public .opt-ico { background: #e8f5e9; color: #1f6b45; }
+  .opt.followers .opt-ico { background: #e3f2fd; color: #0d47a1; }
+  .opt.private .opt-ico { background: #fbeaea; color: #7b1818; }
+  .opt-text { flex: 1; display: flex; flex-direction: column; }
+  .opt-text b { color: var(--pf-navy); font-size: 13.5px; }
+  .opt-text small { color: var(--pf-muted); font-size: 11.5px; }
+  .opt-check { display: none; color: var(--pf-blue); font-size: 16px; }
+  .opt.active .opt-check { display: block; }
+  .wallet-box { background: #f8f9fb; border: 2px solid var(--pf-line); border-radius: 14px; padding: 14px; margin-bottom: 16px; }
+  .wallet-box h5 { margin: 0 0 8px; font-size: 13px; color: var(--pf-navy); }
+  .wallet-box p { margin: 0; font-size: 12px; color: var(--pf-muted); line-height: 1.7; }
+  .wallet-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+  .wallet-num { display: inline-block; background: var(--pf-navy); color: #fff; padding: 8px 14px; border-radius: 10px; font-family: ui-monospace, Consolas, monospace; font-size: 15px; font-weight: 800; letter-spacing: 1px; direction: ltr; }
+</style>
+<style>
+  /* إخفاء العناصر التي تحمل خاصية hidden مهما كان تنسيقها */
+  [hidden] { display: none !important; }
 
-  /* Privacy popup */
-  .privacy-option {
-    display: flex; align-items: center; gap: 12px;
-    padding: 14px; border-radius: 10px;
-    border: 2px solid var(--line); background: #fafbfc;
-    cursor: pointer; margin-bottom: 8px;
-    transition: 0.15s;
+  /* الصورة الشخصية */
+  .avatar-large { overflow: hidden; }
+  .avatar-large img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
   }
-  .privacy-option:hover { border-color: var(--navy); }
-  .privacy-option.active { border-color: #1da1f2; background: #e7f5ff; }
-  .privacy-option .po-icon { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px; }
-  .privacy-option.public .po-icon { background: #e8f5e9; color: #1f6b45; }
-  .privacy-option.followers .po-icon { background: #e3f2fd; color: #0d47a1; }
-  .privacy-option.private .po-icon { background: #fbeaea; color: #7b1818; }
-  .privacy-option .po-text { flex: 1; }
-  .privacy-option .po-title { font-weight: 800; color: var(--navy); font-size: 13.5px; margin-bottom: 2px; }
-  .privacy-option .po-sub { font-size: 11.5px; color: var(--text-muted); }
-  .privacy-option .po-check { font-size: 16px; color: #1da1f2; display: none; }
-  .privacy-option.active .po-check { display: block; }
+  .avatar-initial {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    font-size: 40px;
+    font-weight: 700;
+    color: var(--pf-navy);
+  }
 
-  /* History */
-  .history-item {
-    background: #fafbfc; border: 1px solid var(--line);
-    border-radius: 10px; padding: 12px; margin-bottom: 8px;
+  /* صفوف البيانات */
+  .field-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
   }
-  .history-item .hi-field { font-weight: 800; color: var(--navy); font-size: 13px; margin-bottom: 6px; }
-  .history-item .hi-change { font-size: 12px; line-height: 1.7; }
-  .history-item .hi-old { color: var(--red); text-decoration: line-through; opacity: 0.75; }
-  .history-item .hi-new { color: var(--green); font-weight: 700; }
-  .history-item .hi-time { font-size: 10.5px; color: #8899aa; margin-top: 6px; }
-  .history-item .hi-by { font-size: 10.5px; color: #8899aa; }
+  .field-value { overflow-wrap: anywhere; }
+  .field-act { width: 34px; height: 34px; flex-shrink: 0; }
+  .is-mono { font-family: ui-monospace, Consolas, monospace; }
+
+  /* قوائم الاشتراكات والأجهزة والسجل */
+  .sub-list,
+  .dev-list,
+  .hist-list { display: grid; gap: 12px; }
+
+  /* شريط التنقل السفلي */
+  .bottom-nav .bn-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 8px 0;
+    font-size: 12px;
+    color: inherit;
+    text-decoration: none;
+    opacity: 0.75;
+  }
+  .bottom-nav .bn-item.active {
+    opacity: 1;
+    color: var(--pf-gold);
+  }
 </style>
 </head>
 <body>
 
-<div class="topbar">
-  <button class="icon-btn" onclick="window.location.href='app.html'"><i class="fas fa-arrow-right"></i></button>
-  <div class="topbar-title">الملف الشخصي</div>
-  <button class="icon-btn" id="settingsBtn" onclick="openSettings()" style="display:none;"><i class="fas fa-cog"></i></button>
-</div>
+<!-- ===================== الشريط العلوي ===================== -->
+<header class="topbar">
+  <button class="icon-btn" id="backBtn" type="button" aria-label="رجوع">
+    <i class="fa-solid fa-arrow-right"></i>
+  </button>
+  <h1 class="topbar-title">الملف الشخصي</h1>
+  <button class="icon-btn" id="settingsBtn" type="button" aria-label="الإعدادات" data-own-only hidden>
+    <i class="fa-solid fa-gear"></i>
+  </button>
+</header>
 
-<div class="cover"></div>
+<div class="cover" aria-hidden="true"></div>
 
-<div class="hero-wrap">
-  <div class="hero-card">
+<main class="wrap" id="profileMain">
+
+  <!-- ===================== الهوية ===================== -->
+  <section class="hero" aria-label="بطاقة الملف الشخصي">
     <div class="hero-top">
       <div class="avatar-wrap">
-        <div class="avatar-large" id="avatar"><i class="fas fa-spinner fa-spin"></i></div>
-        <button class="avatar-edit-btn" id="avatarEditBtn" onclick="openEditProfile()"><i class="fas fa-camera"></i></button>
-      </div>
-      <div class="hero-info">
-        <h1 class="hero-name" id="profileName">جاري التحميل...</h1>
-        <div class="hero-username" id="profileUsername"></div>
-        <div class="hero-badges">
-          <span id="profileBadge"></span>
-          <span id="verifyPill"></span>
-        </div>
+        <button class="avatar-large" id="avatarBtn" type="button" aria-label="عرض الصورة بالحجم الكامل">
+          <img id="avatarImg" alt="" decoding="async">
+          <span class="avatar-initial" id="avatarInitial">؟</span>
+        </button>
+        <button class="avatar-edit" id="avatarEditBtn" type="button" aria-label="تغيير الصورة" data-own-only hidden>
+          <i class="fa-solid fa-camera"></i>
+        </button>
       </div>
     </div>
-  </div>
 
-  <p class="bio-text" id="profileBio"></p>
-  <div class="meta-info" id="profileMeta"></div>
-  <div class="actions-row" id="actionsRow"></div>
-  <div class="stats-grid">
-    <div class="stat-cell"><b id="postsCount">0</b><span>منشور</span></div>
-    <div class="stat-cell" onclick="openList('followers')"><b id="followersCount">0</b><span>متابع</span></div>
-    <div class="stat-cell" onclick="openList('following')"><b id="followingCount">0</b><span>يتابع</span></div>
-  </div>
+    <div class="hero-id">
+      <h2 class="hero-name" id="heroName">…</h2>
 
-  <div class="tabs-bar">
-    <button class="tab-btn active" data-tab="posts" onclick="switchTab('posts')">المنشورات</button>
-    <button class="tab-btn" data-tab="about" onclick="switchTab('about')">البيانات</button>
-    <button class="tab-btn" data-tab="subs" onclick="switchTab('subs')" id="subsTabBtn" style="display:none;">الاشتراكات</button>
-    <button class="tab-btn" data-tab="devices" onclick="switchTab('devices')" id="devicesTabBtn" style="display:none;">الأجهزة</button>
-  </div>
+      <button class="user-copy" id="copyUsernameBtn" type="button" aria-label="نسخ اسم المستخدم">
+        <span id="heroUsername" dir="ltr">@</span>
+        <i class="fa-regular fa-copy"></i>
+      </button>
 
-  <div class="tab-pane active" id="pane-posts">
-    <div class="empty-block"><i class="fas fa-newspaper"></i><h3>لا توجد منشورات بعد</h3><p>المنشورات قريباً إن شاء الله</p></div>
-  </div>
+      <div class="badges" id="badges"></div>
 
-  <div class="tab-pane" id="pane-about">
-    <div class="info-card">
-      <h4><i class="fas fa-id-card"></i> البيانات الشخصية</h4>
-      <div id="fieldsContainer"></div>
+      <button class="verify-pill" id="verifyPill" type="button" data-own-only hidden>
+        <i class="fa-solid fa-circle-check"></i>
+        <span id="verifyPillText">وثّق حسابك</span>
+      </button>
     </div>
-    <button class="history-cta" onclick="openHistory()" id="historyBtn" style="display:none;">
-      <i class="fas fa-history"></i> عرض سجل التعديلات
+
+    <p class="bio is-empty" id="bio"></p>
+
+    <button class="mini" id="bioPrivacyBtn" type="button" data-privacy="bio" data-own-only hidden>
+      <i class="fa-solid fa-globe"></i>
+      <span>عام</span>
+    </button>
+
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <!-- ===================== مقياس اكتمال البيانات (لصاحب الحساب) ===================== -->
+  <div class="complete" id="completeBox" role="button" tabindex="0"
+       aria-label="إكمال بيانات الحساب" data-own-only hidden>
+    <div class="complete-top">
+      <span id="completeText">اكتمال الملف</span>
+      <strong id="completePct">0%</strong>
+    </div>
+    <div class="bar" aria-hidden="true">
+      <div class="bar-fill" id="completeFill"></div>
+    </div>
+    <p class="complete-hint" id="completeHint"></p>
+  </div>
+
+  <!-- ===================== أزرار الإجراءات ===================== -->
+  <div class="actions" id="actionsOwn" hidden>
+    <button class="btn btn-outline" id="editBtn" type="button">
+      <i class="fa-solid fa-pen"></i>
+      <span>تعديل البيانات</span>
+    </button>
+    <button class="btn btn-outline" type="button" data-share>
+      <i class="fa-solid fa-share-nodes"></i>
+      <span>مشاركة</span>
     </button>
   </div>
 
-  <div class="tab-pane" id="pane-subs"><div id="subsListContainer"></div></div>
-  <div class="tab-pane" id="pane-devices"><div id="devicesListContainer"></div></div>
-</div>
-
-<nav class="bottom-nav">
-  <a href="app.html"><i class="fas fa-home"></i><span>الرئيسية</span></a>
-  <a href="app.html"><i class="fas fa-book-open"></i><span>المحتوى</span></a>
-  <a href="app.html"><i class="fas fa-comments"></i><span>دردشات</span></a>
-  <a href="app.html"><i class="fas fa-clock"></i><span>بومودورو</span></a>
-  <a href="profile.html" class="active"><i class="fas fa-user"></i><span>حسابي</span></a>
-</nav>
-
-<!-- Settings -->
-<div class="modal-overlay" id="settingsModal">
-  <div class="modal-box">
-    <h3>الإعدادات</h3>
-    <div class="settings-list">
-      <div class="settings-item" onclick="openEditProfile()"><div class="si-text"><i class="fas fa-user-edit"></i> تعديل البيانات</div><i class="fas fa-chevron-left si-arrow"></i></div>
-      <div class="settings-item" onclick="openPasswordChange()"><div class="si-text"><i class="fas fa-key"></i> تغيير كلمة المرور</div><i class="fas fa-chevron-left si-arrow"></i></div>
-    </div>
-    <button class="btn-danger" onclick="doLogout()"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</button>
-    <button class="btn-cancel" style="width:100%; margin-top:8px;" onclick="closeModal('settingsModal')">إغلاق</button>
+  <div class="actions" id="actionsOther" hidden>
+    <button class="btn btn-follow" id="followBtn" type="button">
+      <i class="fa-solid fa-user-plus"></i>
+      <span id="followText">متابعة</span>
+    </button>
+    <button class="btn btn-outline" type="button" data-share>
+      <i class="fa-solid fa-share-nodes"></i>
+      <span>مشاركة</span>
+    </button>
   </div>
-</div>
 
-<!-- Edit Profile (expanded) -->
-<div class="modal-overlay" id="editProfileModal">
-  <div class="modal-box">
-    <h3>تعديل البيانات</h3>
-    <div class="avatar-preview-wrap">
-      <div class="avatar-preview" id="editAvatarPreview">?</div>
-      <div class="avatar-progress" id="avatarProgress"><i class="fas fa-spinner fa-spin"></i><span>جاري الرفع...</span></div>
-    </div>
-    <div class="form-group">
-      <label>الصورة الشخصية</label>
-      <input type="file" id="avatarFileInput" accept="image/*" onchange="handleAvatarUpload(event)" style="font-size:13px;">
-      <div class="form-hint">JPG/PNG، حد أقصى 10 ميجابايت</div>
-    </div>
-    <div class="form-group"><label>الاسم</label><input type="text" id="editNameInput" maxlength="50"></div>
-    <div class="form-group"><label>اسم المستخدم</label><input type="text" id="editUsernameInput" maxlength="30" placeholder="بدون مسافات أو رموز" dir="ltr" style="text-align:right;"><div class="form-hint">اختياري — يظهر كـ @username</div></div>
-    <div class="form-group"><label>النبذة</label><textarea id="editBioInput" maxlength="200"></textarea></div>
-    <div class="form-group"><label>الجامعة</label><input type="text" id="editUniversityInput" maxlength="60"></div>
-    <div class="form-group"><label>البريد الجامعي</label><input type="email" id="editUniEmailInput" dir="ltr" style="text-align:right;"></div>
-    <div class="form-group"><label>رقم الهاتف</label><input type="tel" id="editPhoneInput" dir="ltr" style="text-align:right;"></div>
-    <div class="form-group"><label>الرقم القومي</label><input type="text" id="editNationalInput" disabled><div class="form-hint">لا يمكن تعديل الرقم القومي بعد التسجيل</div></div>
-    <div class="modal-actions">
-      <button class="btn-cancel" onclick="closeModal('editProfileModal')">إلغاء</button>
-      <button class="btn-save" id="saveProfileBtn" onclick="saveProfile()">حفظ</button>
-    </div>
+  <!-- ===================== تبديل العرض (لصاحب الحساب) ===================== -->
+  <div class="mode-switch" id="modeSwitch" role="tablist" aria-label="طريقة العرض" data-own-only hidden>
+    <button class="active" type="button" role="tab" aria-selected="true" data-mode="mine">حسابي</button>
+    <button type="button" role="tab" aria-selected="false" data-mode="public">كما يراه الآخرون</button>
   </div>
-</div>
 
-<!-- Password Modal -->
-<div class="modal-overlay" id="passwordModal">
-  <div class="modal-box">
-    <h3>تغيير كلمة المرور</h3>
-    <div class="form-group"><label>كلمة المرور الحالية</label><input type="password" id="oldPassword"></div>
-    <div class="form-group"><label>الجديدة</label><input type="password" id="newPassword"></div>
-    <div class="form-group"><label>التأكيد</label><input type="password" id="confirmPassword"></div>
-    <div class="modal-actions">
-      <button class="btn-cancel" onclick="closeModal('passwordModal')">إلغاء</button>
-      <button class="btn-save" id="changePassBtn" onclick="changePassword()">تغيير</button>
-    </div>
+  <!-- ===================== الإحصائيات ===================== -->
+  <div class="stats">
+    <button class="stat" type="button" id="statFollowers" data-list="followers">
+      <strong id="followersCount">0</strong>
+      <span>المتابعون</span>
+    </button>
+    <button class="stat" type="button" id="statFollowing" data-list="following">
+      <strong id="followingCount">0</strong>
+      <span>يتابع</span>
+    </button>
   </div>
-</div>
 
-<!-- Followers list -->
-<div class="modal-overlay" id="listModal">
-  <div class="modal-box">
-    <h3 id="listTitle">المتابعون</h3>
-    <div id="listContainer"></div>
-    <button class="btn-cancel" style="width:100%; margin-top:14px;" onclick="closeModal('listModal')">إغلاق</button>
-  </div>
-</div>
+  <!-- ===================== التبويبات ===================== -->
+  <nav class="tabs" id="tabs" role="tablist" aria-label="أقسام الملف">
+    <button class="tab active" type="button" role="tab" aria-selected="true" data-tab="info">المعلومات</button>
+    <button class="tab" type="button" role="tab" aria-selected="false" data-tab="subs" data-own-only hidden>الاشتراكات</button>
+    <button class="tab" type="button" role="tab" aria-selected="false" data-tab="devices" data-own-only hidden>الأجهزة</button>
+    <button class="tab" type="button" role="tab" aria-selected="false" data-tab="history" data-own-only hidden>السجل</button>
+  </nav>
 
-<!-- Privacy modal -->
-<div class="modal-overlay" id="privacyModal">
-  <div class="modal-box">
-    <h3 id="privacyTitle">من يرى هذا الحقل؟</h3>
-    <div id="privacyOptions"></div>
-    <button class="btn-cancel" style="width:100%; margin-top:12px;" onclick="closeModal('privacyModal')">إلغاء</button>
-  </div>
-</div>
+  <!-- ===================== تبويب المعلومات ===================== -->
+  <section class="pane active" id="pane-info" role="tabpanel">
 
-<!-- History modal -->
-<div class="modal-overlay" id="historyModal">
-  <div class="modal-box">
-    <h3>سجل التعديلات</h3>
-    <div id="historyContainer"></div>
-    <button class="btn-cancel" style="width:100%; margin-top:14px;" onclick="closeModal('historyModal')">إغلاق</button>
-  </div>
-</div>
-
-<!-- Verification — free (TA/Doctor) -->
-<div class="modal-overlay" id="verificationRoleModal"><div class="modal-box"><h3>توثيق الحساب</h3><div id="verificationRoleContent"></div></div></div>
-
-<!-- Verification — plans carousel -->
-<div class="modal-overlay" id="verificationPlansModal">
-  <div class="modal-box" style="max-width:560px;">
-    <h3>اختر خطة التوثيق</h3>
-    <div class="verify-info-panel">
-      <div class="vi-icon"><i class="fas fa-shield-alt"></i></div>
+    <!-- بطاقة التوثيق (لصاحب الحساب فقط) -->
+    <div class="card verify-info" id="verifyCard" data-own-only hidden>
+      <div class="vi-icon">
+        <i class="fa-solid fa-certificate"></i>
+      </div>
       <div class="vi-body">
-        <h4>ماذا تحصل عليه؟</h4>
-        <ul>
-          <li>شارة زرقاء موثقة على حسابك</li>
-          <li>منشوراتك تظهر للجميع</li>
-          <li>ظهور في "صنّاع محتوى مقترحون"</li>
-          <li>أولوية في الدعم</li>
-        </ul>
+        <h3 class="card-title">توثيق الحساب</h3>
+        <p id="verifyText"></p>
+      </div>
+      <button class="btn btn-save" id="verifyOpenBtn" type="button">عرض الخيارات</button>
+    </div>
+
+    <!-- البيانات الشخصية -->
+    <div class="card" id="infoCard">
+      <h3 class="card-title">البيانات الشخصية</h3>
+
+      <div class="field" data-field="name">
+        <span class="field-ico"><i class="fa-solid fa-user"></i></span>
+        <div class="field-text">
+          <span class="field-label">الاسم</span>
+          <span class="field-value" id="fv-name">—</span>
+        </div>
+      </div>
+
+      <div class="field" data-field="username">
+        <span class="field-ico"><i class="fa-solid fa-at"></i></span>
+        <div class="field-text">
+          <span class="field-label">اسم المستخدم</span>
+          <span class="field-value is-mono" id="fv-username" dir="ltr">—</span>
+        </div>
+        <button class="icon-btn field-act" type="button" data-copy="username" aria-label="نسخ اسم المستخدم">
+          <i class="fa-regular fa-copy"></i>
+        </button>
+      </div>
+
+      <div class="field" data-field="email" data-own-only hidden>
+        <span class="field-ico"><i class="fa-solid fa-envelope"></i></span>
+        <div class="field-text">
+          <span class="field-label">البريد الإلكتروني</span>
+          <span class="field-value is-mono" id="fv-email" dir="ltr">—</span>
+        </div>
+        <button class="icon-btn field-act" type="button" data-copy="email" aria-label="نسخ البريد الإلكتروني">
+          <i class="fa-regular fa-copy"></i>
+        </button>
+      </div>
+
+      <div class="field" data-field="university">
+        <span class="field-ico"><i class="fa-solid fa-building-columns"></i></span>
+        <div class="field-text">
+          <span class="field-label">الجامعة</span>
+          <span class="field-value" id="fv-university">—</span>
+        </div>
+        <button class="mini" type="button" data-privacy="university" data-own-only hidden>
+          <i class="fa-solid fa-globe"></i>
+          <span>عام</span>
+        </button>
+      </div>
+
+      <div class="field" data-field="uniEmail">
+        <span class="field-ico"><i class="fa-solid fa-envelope-open-text"></i></span>
+        <div class="field-text">
+          <span class="field-label">بريد الجامعة</span>
+          <span class="field-value is-mono" id="fv-uniEmail" dir="ltr">—</span>
+        </div>
+        <button class="icon-btn field-act" type="button" data-copy="uniEmail" aria-label="نسخ بريد الجامعة">
+          <i class="fa-regular fa-copy"></i>
+        </button>
+        <button class="mini" type="button" data-privacy="uniEmail" data-own-only hidden>
+          <i class="fa-solid fa-globe"></i>
+          <span>عام</span>
+        </button>
+      </div>
+
+      <div class="field" data-field="phone">
+        <span class="field-ico"><i class="fa-solid fa-phone"></i></span>
+        <div class="field-text">
+          <span class="field-label">رقم الهاتف</span>
+          <span class="field-value is-mono" id="fv-phone" dir="ltr">—</span>
+        </div>
+        <button class="icon-btn field-act" type="button" data-copy="phone" aria-label="نسخ رقم الهاتف">
+          <i class="fa-regular fa-copy"></i>
+        </button>
+        <button class="mini" type="button" data-privacy="phone" data-own-only hidden>
+          <i class="fa-solid fa-globe"></i>
+          <span>عام</span>
+        </button>
+      </div>
+
+      <div class="field" data-field="nationalId">
+        <span class="field-ico"><i class="fa-solid fa-id-card"></i></span>
+        <div class="field-text">
+          <span class="field-label">الرقم القومي</span>
+          <span class="field-value is-mono is-masked" id="fv-nationalId" dir="ltr">••••••••••</span>
+        </div>
+        <button class="icon-btn field-act" id="nidRevealBtn" type="button" aria-label="إظهار الرقم القومي" data-own-only hidden>
+          <i class="fa-regular fa-eye"></i>
+        </button>
       </div>
     </div>
-    <div class="carousel-wrapper">
-      <button class="carousel-arrow left" onclick="carouselPrev()"><i class="fas fa-chevron-right"></i></button>
-      <div class="plan-carousel" id="planCarousel"></div>
-      <button class="carousel-arrow right" onclick="carouselNext()"><i class="fas fa-chevron-left"></i></button>
+
+    <!-- رابط سجل التعديلات -->
+    <button class="history-cta" id="historyCta" type="button" data-own-only hidden>
+      <i class="fa-solid fa-clock-rotate-left"></i>
+      <span>عرض سجل التعديلات</span>
+      <i class="fa-solid fa-chevron-left"></i>
+    </button>
+  </section>
+
+  <!-- ===================== تبويب الاشتراكات (يُحمّل عند فتحه فقط) ===================== -->
+  <section class="pane" id="pane-subs" role="tabpanel">
+    <div class="msg" id="subsLoading" hidden>جارٍ تحميل الاشتراكات…</div>
+    <div class="empty" id="subsEmpty" hidden>
+      <i class="fa-solid fa-book-open"></i>
+      <p>لا توجد اشتراكات نشطة بعد</p>
     </div>
-    <div class="carousel-dots" id="carouselDots"></div>
-    <div class="plan-selected-info" id="planSelectedInfo"></div>
+    <div class="sub-list" id="subsList"></div>
+  </section>
+
+  <!-- ===================== تبويب الأجهزة ===================== -->
+  <section class="pane" id="pane-devices" role="tabpanel">
+    <div class="card">
+      <h3 class="card-title">الأجهزة المسجّلة</h3>
+      <div class="empty" id="devicesEmpty" hidden>
+        <i class="fa-solid fa-mobile-screen"></i>
+        <p>لا توجد أجهزة مسجّلة</p>
+      </div>
+      <div class="dev-list" id="devicesList"></div>
+    </div>
+  </section>
+
+  <!-- ===================== تبويب السجل ===================== -->
+  <section class="pane" id="pane-history" role="tabpanel">
+    <div class="card">
+      <h3 class="card-title">سجل التعديلات</h3>
+      <div class="msg" id="historyLoading" hidden>جارٍ تحميل السجل…</div>
+      <div class="empty" id="historyEmpty" hidden>
+        <i class="fa-solid fa-clock-rotate-left"></i>
+        <p>لا توجد تعديلات بعد</p>
+      </div>
+      <div class="hist-list" id="historyList"></div>
+    </div>
+  </section>
+
+</main>
+<!-- ===================== الفوتر: الدعم وحول البرنامج ===================== -->
+<footer class="foot">
+  <!-- رابط صفحة الدعم: غيّر الرابط هنا وفي قائمة الإعدادات عند إنشاء الصفحة -->
+  <a class="foot-card" id="supportLink" href="support.html">
+    <span class="foot-ico"><i class="fa-regular fa-circle-question"></i></span>
+    <span class="foot-meta">
+      <strong>تحتاج مساعدة؟</strong>
+      <small>تواصل مع فريق الدعم الفني</small>
+    </span>
+    <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+  </a>
+
+  <!-- رابط صفحة حول البرنامج: غيّر الرابط هنا وفي قائمة الإعدادات عند إنشاء الصفحة -->
+  <a class="foot-card about" id="aboutLink" href="about.html">
+    <span class="foot-ico"><i class="fa-solid fa-leaf"></i></span>
+    <span class="foot-meta">
+      <strong>حول ClearNote</strong>
+      <small>تعرّف على المنصة ورسالتها</small>
+    </span>
+    <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+  </a>
+</footer>
+
+<!-- ===================== شريط التنقل السفلي ===================== -->
+<nav class="bottom-nav" aria-label="التنقل الرئيسي">
+  <a class="bn-item" href="app.html">
+    <i class="fa-solid fa-house"></i>
+    <span>الرئيسية</span>
+  </a>
+  <a class="bn-item" href="app.html?view=content">
+    <i class="fa-solid fa-book-open"></i>
+    <span>المحتوى</span>
+  </a>
+  <a class="bn-item" href="chat.html">
+    <i class="fa-solid fa-comments"></i>
+    <span>الدردشات</span>
+  </a>
+  <a class="bn-item" href="app.html?view=pomodoro">
+    <i class="fa-solid fa-stopwatch"></i>
+    <span>بومودورو</span>
+  </a>
+  <a class="bn-item active" href="profile.html" aria-current="page">
+    <i class="fa-solid fa-user"></i>
+    <span>حسابي</span>
+  </a>
+</nav>
+
+<!-- ===================== نافذة الإعدادات ===================== -->
+<div class="overlay" id="settingsOverlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="sheet sheet-sm">
+    <div class="grab" aria-hidden="true"></div>
+    <h3 class="card-title" id="settingsTitle">الإعدادات</h3>
+
+    <button class="menu-item" type="button" data-action="edit">
+      <i class="fa-solid fa-pen"></i>
+      <span class="menu-txt">تعديل البيانات</span>
+      <i class="fa-solid fa-chevron-left chev" aria-hidden="true"></i>
+    </button>
+
+    <button class="menu-item" type="button" data-action="password">
+      <i class="fa-solid fa-key"></i>
+      <span class="menu-txt">تغيير كلمة المرور</span>
+      <i class="fa-solid fa-chevron-left chev" aria-hidden="true"></i>
+    </button>
+
+    <!-- رابط الدعم في القائمة: غيّره مع رابط الفوتر -->
+    <a class="menu-item" href="support.html">
+      <i class="fa-regular fa-circle-question"></i>
+      <span class="menu-txt">الدعم والمساعدة</span>
+      <i class="fa-solid fa-chevron-left chev" aria-hidden="true"></i>
+    </a>
+
+    <!-- رابط حول البرنامج في القائمة: غيّره مع رابط الفوتر -->
+    <a class="menu-item" href="about.html">
+      <i class="fa-solid fa-leaf"></i>
+      <span class="menu-txt">حول ClearNote</span>
+      <i class="fa-solid fa-chevron-left chev" aria-hidden="true"></i>
+    </a>
+
     <div class="modal-actions">
-      <button class="btn-cancel" onclick="closeModal('verificationPlansModal')">إلغاء</button>
-      <button class="btn-save" id="selectPlanBtn" onclick="goToPayment()" disabled>متابعة الدفع</button>
+      <button class="btn btn-danger btn-block" id="logoutBtn" type="button">
+        <i class="fa-solid fa-right-from-bracket"></i>
+        <span>تسجيل الخروج</span>
+      </button>
     </div>
   </div>
 </div>
 
-<!-- Verification payment -->
-<div class="modal-overlay" id="verificationPaymentModal">
-  <div class="modal-box">
-    <h3>تأكيد الدفع</h3>
-    <div style="background:#f8f9fa;border:2px solid var(--line);border-radius:12px;padding:14px;margin-bottom:16px;">
-      <h5 style="margin:0 0 8px;font-size:13px;color:var(--navy);"><i class="fas fa-wallet"></i> طريقة الدفع</h5>
-      <p style="margin:0;font-size:12px;color:var(--text-muted);line-height:1.7;">حوّل المبلغ على رقم المحفظة:</p>
-      <div style="display:inline-block;background:var(--navy);color:white;padding:8px 14px;border-radius:8px;font-family:'Inter',monospace;font-size:15px;font-weight:800;letter-spacing:1px;margin:8px 0;direction:ltr;">01XXXXXXXXX</div>
-    </div>
-    <div class="form-group"><label>المبلغ</label><input type="text" id="paymentAmount" readonly style="background:#f0f2f5;font-weight:800;color:#1da1f2;"></div>
-    <div class="form-group"><label>رقم محفظتك</label><input type="tel" id="paymentWallet" dir="ltr" style="text-align:right;"></div>
-    <div class="form-group"><label>ملاحظات إضافية (اختياري)</label><textarea id="paymentNotes" style="min-height:60px;"></textarea></div>
+<!-- ===================== نافذة تأكيد عامة ===================== -->
+<div class="overlay" id="confirmOverlay" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+  <div class="sheet sheet-sm">
+    <div class="grab" aria-hidden="true"></div>
+    <h3 class="card-title" id="confirmTitle">تأكيد</h3>
+    <p class="hint" id="confirmText"></p>
     <div class="modal-actions">
-      <button class="btn-cancel" onclick="closeModal('verificationPaymentModal')">إلغاء</button>
-      <button class="btn-save" id="sendVerifBtn" onclick="submitVerificationRequest()">إرسال الطلب</button>
+      <button class="btn btn-cancel" id="confirmCancelBtn" type="button" data-close>إلغاء</button>
+      <button class="btn btn-danger-solid" id="confirmOkBtn" type="button">تأكيد</button>
     </div>
   </div>
 </div>
 
+<!-- ===================== نافذة تعديل البيانات ===================== -->
+<div class="overlay" id="editOverlay" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+  <div class="sheet">
+    <div class="grab" aria-hidden="true"></div>
+    <h3 class="card-title" id="editTitle">تعديل البيانات</h3>
+
+    <form id="editForm" novalidate>
+      <div class="field-group">
+        <label for="ed-name">الاسم <span aria-hidden="true">*</span></label>
+        <input class="input" id="ed-name" name="name" type="text" maxlength="60" autocomplete="name" required>
+      </div>
+
+      <div class="field-group">
+        <label for="ed-username">اسم المستخدم</label>
+        <input class="input" id="ed-username" name="username" type="text" maxlength="30"
+               dir="ltr" autocomplete="username" placeholder="letters_123">
+        <p class="hint">أحرف إنجليزية وأرقام و _ فقط، من 3 إلى 30 حرفاً</p>
+      </div>
+
+      <div class="field-group">
+        <label for="ed-bio">النبذة</label>
+        <textarea class="input" id="ed-bio" name="bio" rows="3" maxlength="200"></textarea>
+        <p class="hint"><span id="bioCount">0</span> / 200</p>
+      </div>
+
+      <div class="field-group">
+        <label for="ed-university">الجامعة</label>
+        <input class="input" id="ed-university" name="university" type="text" maxlength="60" autocomplete="organization">
+      </div>
+
+      <div class="field-group">
+        <label for="ed-uniEmail">بريد الجامعة</label>
+        <input class="input" id="ed-uniEmail" name="uniEmail" type="email" dir="ltr" autocomplete="email">
+      </div>
+
+      <div class="field-group">
+        <label for="ed-phone">رقم الهاتف</label>
+        <input class="input" id="ed-phone" name="phone" type="tel" dir="ltr" autocomplete="tel">
+      </div>
+
+      <div class="field-group">
+        <label for="ed-nationalId">الرقم القومي</label>
+        <input class="input" id="ed-nationalId" name="nationalId" type="text" dir="ltr" disabled>
+        <p class="hint">لا يمكن تعديل الرقم القومي بعد التسجيل</p>
+      </div>
+
+      <p class="msg" id="editMsg" hidden></p>
+
+      <div class="modal-actions">
+        <button class="btn btn-cancel" type="button" data-close>إلغاء</button>
+        <button class="btn btn-save" id="editSaveBtn" type="submit" disabled>حفظ</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===================== نافذة تغيير الصورة الشخصية ===================== -->
+<div class="overlay" id="avatarOverlay" role="dialog" aria-modal="true" aria-labelledby="avatarTitle">
+  <div class="sheet">
+    <div class="grab" aria-hidden="true"></div>
+    <h3 class="card-title" id="avatarTitle">تغيير الصورة الشخصية</h3>
+
+    <div class="avatar-edit-row">
+      <div class="avatar-preview-wrap">
+        <img class="avatar-preview" id="avatarPreview" alt="معاينة الصورة" hidden>
+        <span class="avatar-initial" id="avatarPreviewInitial">؟</span>
+      </div>
+
+      <div class="avatar-edit-side">
+        <button class="btn btn-outline btn-block" id="avatarPickBtn" type="button">
+          <i class="fa-solid fa-image"></i>
+          <span>اختيار صورة</span>
+        </button>
+        <input id="avatarInput" type="file" accept="image/*" hidden>
+        <p class="hint">الحد الأقصى 10 ميجا</p>
+        <p class="avatar-progress" id="avatarProgress" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <p class="msg" id="avatarMsg" hidden></p>
+
+    <div class="modal-actions">
+      <button class="btn btn-cancel" type="button" data-close>إلغاء</button>
+      <button class="btn btn-save" id="avatarSaveBtn" type="button" disabled>حفظ</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== نافذة تغيير كلمة المرور ===================== -->
+<div class="overlay" id="passOverlay" role="dialog" aria-modal="true" aria-labelledby="passTitle">
+  <div class="sheet">
+    <div class="grab" aria-hidden="true"></div>
+    <h3 class="card-title" id="passTitle">تغيير كلمة المرور</h3>
+
+    <form id="passForm" novalidate>
+      <div class="field-group">
+        <label for="pw-old">كلمة المرور الحالية</label>
+        <input class="input" id="pw-old" type="password" autocomplete="current-password" required>
+      </div>
+
+      <div class="field-group">
+        <label for="pw-new">كلمة المرور الجديدة</label>
+        <input class="input" id="pw-new" type="password" minlength="6" autocomplete="new-password" required>
+        <p class="hint">6 أحرف على الأقل</p>
+      </div>
+
+      <div class="field-group">
+        <label for="pw-confirm">تأكيد كلمة المرور الجديدة</label>
+        <input class="input" id="pw-confirm" type="password" minlength="6" autocomplete="new-password" required>
+      </div>
+
+      <p class="msg" id="passMsg" hidden></p>
+
+      <div class="modal-actions">
+        <button class="btn btn-cancel" type="button" data-close>إلغاء</button>
+        <button class="btn btn-save" id="passSaveBtn" type="submit">تغيير</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===================== نافذة من يرى الحقل ===================== -->
+<div class="overlay" id="privacyOverlay" role="dialog" aria-modal="true" aria-labelledby="privacyTitle">
+  <div class="sheet sheet-sm">
+    <div class="grab" aria-hidden="true"></div>
+    <h3 class="card-title" id="privacyTitle">من يرى هذا الحقل؟</h3>
+
+    <button class="opt public" type="button" data-value="public">
+      <span class="opt-ico"><i class="fa-solid fa-globe"></i></span>
+      <span class="opt-text">
+        <strong>عام</strong>
+        <small>يظهر للجميع في حسابك</small>
+      </span>
+      <span class="opt-check"><i class="fa-solid fa-check"></i></span>
+    </button>
+
+    <button class="opt followers" type="button" data-value="followers">
+      <span class="opt-ico"><i class="fa-solid fa-user-friends"></i></span>
+      <span class="opt-text">
+        <strong>المتابعون</strong>
+        <small>يظهر فقط لمتابعيك</small>
+      </span>
+      <span class="opt-check"><i class="fa-solid fa-check"></i></span>
+    </button>
+
+    <button class="opt private" type="button" data-value="private">
+      <span class="opt-ico"><i class="fa-solid fa-lock"></i></span>
+      <span class="opt-text">
+        <strong>أنا فقط</strong>
+        <small>لا يراه أحد غيرك</small>
+      </span>
+      <span class="opt-check"><i class="fa-solid fa-check"></i></span>
+    </button>
+  </div>
+</div>
+
+<!-- ===================== نافذة قائمة المتابعين / المتابَعين ===================== -->
+<div class="overlay" id="listOverlay" role="dialog" aria-modal="true" aria-labelledby="listTitle">
+  <div class="sheet">
+    <div class="grab" aria-hidden="true"></div>
+    <h3 class="card-title" id="listTitle">المتابعون</h3>
+
+    <div class="msg" id="listLoading" hidden>جارٍ التحميل…</div>
+    <div class="empty" id="listEmpty" hidden>
+      <i class="fa-solid fa-user-group"></i>
+      <p>لا يوجد أحد هنا بعد</p>
+    </div>
+
+    <div id="listItems"></div>
+
+    <button class="btn btn-ghost btn-block" id="listMoreBtn" type="button" hidden>عرض المزيد</button>
+
+    <div class="modal-actions">
+      <button class="btn btn-cancel" type="button" data-close>إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== نافذة التوثيق ===================== -->
+<div class="overlay" id="verifyOverlay" role="dialog" aria-modal="true" aria-labelledby="verifyTitle">
+  <div class="sheet">
+    <div class="grab" aria-hidden="true"></div>
+    <h3 class="card-title" id="verifyTitle">توثيق الحساب</h3>
+
+    <!-- يظهر للمعيدين والدكاترة فقط -->
+    <div class="role-banner" id="roleBanner" hidden>
+      <span class="rb-ico"><i class="fa-solid fa-gift"></i></span>
+      <div>
+        <strong>توثيق مجاني</strong>
+        <p class="hint">حسابك مؤهل للتوثيق المجاني. أرسل الطلب وسيراجعه الفريق.</p>
+      </div>
+    </div>
+
+    <!-- بطاقات الباقات: تظهر للطلاب فقط -->
+    <div class="carousel-wrap" id="planWrap">
+      <button class="carousel-arrow arrow-prev" id="planPrev" type="button" aria-label="الباقة السابقة">
+        <i class="fa-solid fa-chevron-right"></i>
+      </button>
+
+      <div class="plan-carousel" id="planCarousel">
+        <button class="plan-card" type="button" data-plan="monthly">
+          <span class="plan-check"><i class="fa-solid fa-check"></i></span>
+          <span class="plan-name">شهري</span>
+          <span class="plan-price">60 ج</span>
+          <span class="plan-per">60 ج / شهر</span>
+        </button>
+
+        <button class="plan-card" type="button" data-plan="3months">
+          <span class="plan-check"><i class="fa-solid fa-check"></i></span>
+          <span class="plan-name">3 شهور</span>
+          <span class="plan-price">150 ج</span>
+          <span class="plan-per">50 ج / شهر</span>
+          <span class="plan-save">وفّر 30ج</span>
+        </button>
+
+        <button class="plan-card" type="button" data-plan="6months">
+          <span class="plan-badge">الأكثر شيوعاً</span>
+          <span class="plan-check"><i class="fa-solid fa-check"></i></span>
+          <span class="plan-name">6 شهور</span>
+          <span class="plan-price">270 ج</span>
+          <span class="plan-per">45 ج / شهر</span>
+          <span class="plan-save">وفّر 90ج</span>
+        </button>
+
+        <button class="plan-card" type="button" data-plan="yearly">
+          <span class="plan-check"><i class="fa-solid fa-check"></i></span>
+          <span class="plan-name">سنوي</span>
+          <span class="plan-price">480 ج</span>
+          <span class="plan-per">40 ج / شهر</span>
+          <span class="plan-save">وفّر 240ج</span>
+        </button>
+      </div>
+
+      <button class="carousel-arrow arrow-next" id="planNext" type="button" aria-label="الباقة التالية">
+        <i class="fa-solid fa-chevron-left"></i>
+      </button>
+    </div>
+
+    <div class="carousel-dots" id="planDots" aria-hidden="true">
+      <span class="dot active"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+      <span class="dot"></span>
+    </div>
+
+    <div class="plan-info" id="planInfo">
+      <p><strong>مميزات التوثيق:</strong></p>
+      <ul>
+        <li>علامة زرقاء بجانب اسمك</li>
+        <li>منشوراتك ظاهرة للجميع</li>
+        <li>ظهورك ضمن صنّاع المحتوى المقترحين</li>
+        <li>دعم فني ذو أولوية</li>
+      </ul>
+    </div>
+
+    <p class="msg" id="verifyMsg" hidden></p>
+
+    <div class="modal-actions">
+      <button class="btn btn-cancel" type="button" data-close>إلغاء</button>
+      <button class="btn btn-save" id="verifySubmitBtn" type="button">متابعة للدفع</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== نافذة الدفع ===================== -->
+<div class="overlay" id="payOverlay" role="dialog" aria-modal="true" aria-labelledby="payTitle">
+  <div class="sheet">
+    <div class="grab" aria-hidden="true"></div>
+    <h3 class="card-title" id="payTitle">إتمام الاشتراك</h3>
+
+    <p class="hint" id="payPlanText"></p>
+
+    <div class="wallet-box">
+      <span class="field-label">حوّل المبلغ إلى رقم المحفظة التالي</span>
+      <strong class="wallet-num" id="walletNum" dir="ltr">01127875903</strong>
+      <button class="btn btn-outline btn-block" id="copyWalletBtn" type="button">
+        <i class="fa-regular fa-copy"></i>
+        <span>نسخ الرقم</span>
+      </button>
+    </div>
+
+    <div class="field-group">
+      <label for="payNotes">رقم العملية أو ملاحظة (اختياري)</label>
+      <input class="input" id="payNotes" type="text" maxlength="120">
+    </div>
+
+    <p class="msg" id="payMsg" hidden></p>
+
+    <div class="modal-actions">
+      <button class="btn btn-cancel" type="button" data-close>رجوع</button>
+      <button class="btn btn-save" id="paySubmitBtn" type="button">تم التحويل، أرسل الطلب</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== عارض الصورة بالحجم الكامل ===================== -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="عرض الصورة">
+  <button class="lb-close" id="lbClose" type="button" aria-label="إغلاق">
+    <i class="fa-solid fa-xmark"></i>
+  </button>
+  <img id="lbImg" alt="">
+</div>
 <script type="module">
 import {
-  db, onAuth, goTo, showToast, signOutUser, getUserData,
-  uploadAvatar, followUser, unfollowUser, checkIfFollowing,
-  listenUserSubscriptions, listenUserDevices, getDeviceFingerprint, escapeHtml,
-  requestVerification, checkPendingVerification,
-  updateUserProfile, getProfileHistory, canViewField,
+  db, onAuth, goTo, showToast, signOutUser, getUserData, uploadAvatar,
+  followUser, unfollowUser, checkIfFollowing, listenUserSubscriptions,
+  listenUserDevices, getDeviceFingerprint, escapeHtml, requestVerification,
+  checkPendingVerification, updateUserProfile, getProfileHistory, canViewField,
   PRIVACY_OPTIONS, DEFAULT_PRIVACY, FIELD_LABELS_AR
 } from "./shared.js";
 import {
-  doc, getDoc, updateDoc,
-  collection, getDocs, query, where, limit
+  doc, updateDoc, collection, getDocs, query, where, limit, startAfter, documentId
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import {
   updatePassword, reauthenticateWithCredential, EmailAuthProvider
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
-const VERIFICATION_PLANS = [
-  { id: 'monthly', name: 'شهري', price: 60, days: 30, perMonth: 60, save: null, popular: false },
-  { id: '3months', name: '3 شهور', price: 150, days: 90, perMonth: 50, save: 'وفّر 30ج', popular: false },
-  { id: '6months', name: '6 شهور', price: 270, days: 180, perMonth: 45, save: 'وفّر 90ج', popular: true },
-  { id: 'yearly', name: 'سنوي', price: 480, days: 365, perMonth: 40, save: 'وفّر 240ج', popular: false }
+/* =========================================================
+   1) الثوابت
+   ========================================================= */
+const PAGE_SIZE = 20;
+const AVATAR_MAX = 10 * 1024 * 1024;
+const USERNAME_RE = /^[a-zA-Z0-9_]{3,30}$/;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_RE = /^\+?[0-9\s-]{6,20}$/;
+const NID_MASK = '••••••••••';
+
+const PRIV = {
+  public:    { label: 'عام',       icon: 'fa-globe' },
+  followers: { label: 'المتابعون', icon: 'fa-user-friends' },
+  private:   { label: 'أنا فقط',   icon: 'fa-lock' },
+};
+
+const FIELD_NAME = {
+  bio: 'النبذة', university: 'الجامعة', uniEmail: 'بريد الجامعة', phone: 'رقم الهاتف',
+};
+
+const EDIT_INPUT = {
+  name: 'ed-name', username: 'ed-username', bio: 'ed-bio',
+  university: 'ed-university', uniEmail: 'ed-uniEmail', phone: 'ed-phone',
+};
+const EDIT_KEYS = ['name', 'username', 'bio', 'university', 'uniEmail', 'phone'];
+
+const BADGE = {
+  founder: { icon: 'fa-crown',          label: 'مؤسس' },
+  admin:   { icon: 'fa-shield',         label: 'مشرف' },
+  doctor:  { icon: 'fa-user-md',        label: 'دكتور' },
+  ta:      { icon: 'fa-graduation-cap', label: 'معيد' },
+  student: { icon: 'fa-user-graduate',  label: 'طالب' },
+};
+
+const COMPLETE_ITEMS = [
+  { key: 'avatar',     label: 'الصورة الشخصية', ok: d => !!normUrl(d.avatarUrl) },
+  { key: 'name',       label: 'الاسم',          ok: d => !!(d.name || '').trim() },
+  { key: 'username',   label: 'اسم المستخدم',   ok: d => !!d.username },
+  { key: 'bio',        label: 'النبذة',         ok: d => !!(d.bio || '').trim() },
+  { key: 'university', label: 'الجامعة',        ok: d => !!d.university },
+  { key: 'uniEmail',   label: 'بريد الجامعة',   ok: d => !!d.uniEmail },
+  { key: 'phone',      label: 'رقم الهاتف',     ok: d => !!d.phone },
 ];
 
-const PRIVACY_LABELS = { public: 'عام', followers: 'المتابعون', private: 'أنا فقط' };
-const PRIVACY_ICONS = { public: 'fa-globe', followers: 'fa-user-friends', private: 'fa-lock' };
+const VERIFICATION_PLANS = [
+  { id: 'monthly', name: 'شهري',    price: 60,  days: 30,  perMonth: 60 },
+  { id: '3months', name: '3 شهور',  price: 150, days: 90,  perMonth: 50 },
+  { id: '6months', name: '6 شهور',  price: 270, days: 180, perMonth: 45 },
+  { id: 'yearly',  name: 'سنوي',    price: 480, days: 365, perMonth: 40 },
+];
 
-let currentUser = null;
-let currentUserData = null;
-let profileUid = null;
-let profileData = null;
-let isMyProfile = false;
-let isFollowing = false;
-let userSubs = {};
-let userDevices = {};
-let currentFp = null;
-let pendingAvatarUrl = null;
-let subsUnsub = null;
-let devicesUnsub = null;
-let hasPendingVerification = false;
-let selectedPlan = null;
-let contentTree = [];
-let carouselInitialized = false;
+/* =========================================================
+   2) الحالة
+   ========================================================= */
+const S = {
+  user: null,
+  profileUid: '',
+  isMine: false,
+  data: null,
+  mode: 'mine',
+  following: false,
+  pending: false,
+  currentFp: '',
+  followBusy: false,
+  nidShown: false,
+  subsStarted: false,
+  subsUnsub: null,
+  subsToken: 0,
+  lessonCounts: new Map(),
+  devicesStarted: false,
+  devicesUnsub: null,
+  historyLoaded: false,
+  privacyField: null,
+  list: null,
+  planSelected: null,
+  planCenter: 0,
+  plan: null,
+  avatarFile: null,
+  savingAvatar: false,
+  savingEdit: false,
+  savingPay: false,
+  savingPass: false,
+  editSnapshot: null,
+  booted: false,
+};
 
-/* ===== Init ===== */
-onAuth(async (user, userData) => {
-  if (!user) { goTo('index.html'); return; }
-  currentUser = user;
-  currentUserData = userData;
+/* =========================================================
+   3) أدوات مساعدة
+   ========================================================= */
+const $ = (id) => document.getElementById(id);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+const fmtNum = (n) => new Intl.NumberFormat('ar').format(Number(n) || 0);
+const fmtDate = (ms) => ms
+  ? new Intl.DateTimeFormat('ar', { year: 'numeric', month: 'short', day: 'numeric' }).format(new Date(ms))
+  : '';
+const fmtDateTime = (ms) => ms
+  ? new Intl.DateTimeFormat('ar', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(ms))
+  : '';
 
-  const params = new URLSearchParams(location.search);
-  profileUid = params.get('uid') || user.uid;
-  isMyProfile = profileUid === user.uid;
+function toMs(v) {
+  if (!v) return 0;
+  if (typeof v.toMillis === 'function') return v.toMillis();
+  if (typeof v.seconds === 'number') return v.seconds * 1000;
+  if (typeof v === 'number') return v;
+  const t = Date.parse(v);
+  return Number.isNaN(t) ? 0 : t;
+}
 
+function normUrl(url) {
+  return url ? String(url).replace(/^http:\/\//, 'https://') : '';
+}
+
+function cdn(url, transform) {
+  const u = normUrl(url);
+  if (!u) return '';
+  return u.includes('/upload/') ? u.replace('/upload/', `/upload/${transform}/`) : u;
+}
+const avatarThumb = (u) => cdn(u, 'w_240,h_240,c_fill,q_auto,f_auto');
+const avatarSmall = (u) => cdn(u, 'w_96,h_96,c_fill,q_auto,f_auto');
+const avatarFull  = (u) => cdn(u, 'w_1200,c_limit,q_auto,f_auto');
+
+const initialOf = (name) => String(name || '').trim().charAt(0) || '؟';
+
+function setText(id, text) {
+  $(id).textContent = text || '—';
+}
+
+function setMsg(el, text, isError = true) {
+  el.textContent = text || '';
+  el.hidden = !text;
+  el.classList.toggle('is-error', !!text && isError);
+}
+
+// تنفيذ دالة آمنة: أي خطأ يعيد القيمة الاحتياطية بدلاً من إيقاف الصفحة
+const safe = (fn, fallback) => {
+  try { return Promise.resolve(fn()).catch(() => fallback); }
+  catch { return Promise.resolve(fallback); }
+};
+
+async function copyText(text) {
   try {
-    if (isMyProfile) {
-      profileData = userData;
-      currentFp = await getDeviceFingerprint();
-      await loadSubsAndDevices();
-      checkPendingVerification(user.uid).then(p => { hasPendingVerification = p; renderVerifyPill(); }).catch(() => {});
-    } else {
-      profileData = await getUserData(profileUid);
-      if (!profileData) {
-        showToast('المستخدم غير موجود', 'error');
-        setTimeout(() => goTo('app.html'), 1200);
-        return;
-      }
-      isFollowing = await checkIfFollowing(user.uid, profileUid);
-    }
-    renderAll();
-  } catch (e) {
-    console.error(e);
-    showToast('حدث خطأ في التحميل', 'error');
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch (_) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (_) {}
+    ta.remove();
+    return ok;
   }
+}
+
+function copyValueFor(key) {
+  const d = S.data || {};
+  if (key === 'username') return d.username ? '@' + d.username : '';
+  if (key === 'email') return d.email || S.user?.email || '';
+  return d[key] || '';
+}
+
+function isVerifiedNow(d) {
+  return !!d.isVerified && (!d.verifiedUntil || toMs(d.verifiedUntil) > Date.now());
+}
+
+function badgeTypeOf(d) {
+  if (d.badgeType && BADGE[d.badgeType]) return d.badgeType;
+  return ({ admin: 'admin', ta: 'ta', doctor: 'doctor' })[d.role] || 'student';
+}
+
+function privacyOf(key) {
+  return S.data?.privacy?.[key] || DEFAULT_PRIVACY?.[key] || 'private';
+}
+
+function isOwnerView() {
+  return S.isMine && S.mode === 'mine';
+}
+
+// هل يحق للمشاهد الحالي رؤية الحقل؟
+function canSee(key) {
+  if (isOwnerView()) return true;
+  if (!S.isMine) return !!canViewField(key, S.data, S.user.uid, S.following);
+  // وضع "كما يراه الآخرون": نعاملك كزائر غريب
+  return !!canViewField(key, S.data, '__preview__', false);
+}
+
+function rowOf(key) {
+  return document.querySelector(`[data-field="${key}"]`);
+}
+
+function deviceName(ua = '') {
+  const os = /android/i.test(ua) ? 'أندرويد'
+    : /iphone|ipad/i.test(ua) ? 'آيفون / آيباد'
+    : /windows/i.test(ua) ? 'ويندوز'
+    : /mac os/i.test(ua) ? 'ماك'
+    : /linux/i.test(ua) ? 'لينكس'
+    : 'جهاز';
+  const br = /edg\//i.test(ua) ? 'Edge'
+    : /opr\//i.test(ua) ? 'Opera'
+    : /chrome/i.test(ua) ? 'Chrome'
+    : /firefox/i.test(ua) ? 'Firefox'
+    : /safari/i.test(ua) ? 'Safari'
+    : 'متصفح';
+  return `${os} · ${br}`;
+}
+
+/* =========================================================
+   4) النوافذ (طبقات) وزر الرجوع
+   ========================================================= */
+const layers = [];
+let ignorePop = 0; // عدد أحداث popstate الناتجة عن history.back() الذي استدعيناه نحن
+
+function openLayer(el, onClose) {
+  if (layers.some(l => l.el === el)) return;
+  if (!layers.length) history.pushState({ cpLayer: true }, '');
+  layers.push({ el, onClose });
+  el.classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+// إزالة طبقة دون التعامل مع سجل المتصفح (تُستخدم عند التبديل بين النوافذ)
+function dropLayer(el) {
+  const i = layers.findIndex(l => l.el === el);
+  if (i < 0) return;
+  const [entry] = layers.splice(i, 1);
+  entry.el.classList.remove('active');
+  entry.onClose?.();
+  if (!layers.length) document.body.style.overflow = '';
+}
+
+// إغلاق من واجهة المستخدم
+function closeLayer(el) {
+  if (!layers.some(l => l.el === el)) return;
+  dropLayer(el);
+  if (!layers.length) {
+    ignorePop++;
+    history.back();
+  }
+}
+
+// زر الرجوع في الجهاز أو المتصفح: يغلق النافذة أولاً
+window.addEventListener('popstate', () => {
+  if (ignorePop > 0) { ignorePop--; return; }
+  const top = layers[layers.length - 1];
+  if (!top) return;
+  dropLayer(top.el);
+  if (layers.length) history.pushState({ cpLayer: true }, '');
 });
 
-function toDate(v) {
-  try { if (!v) return null; return v.toDate ? v.toDate() : new Date(v); }
-  catch { return null; }
+function askConfirm(text, okText = 'تأكيد') {
+  return new Promise((resolve) => {
+    const ok = $('confirmOkBtn');
+    $('confirmText').textContent = text;
+    ok.textContent = okText;
+    let settled = false;
+
+    const finish = (value) => {
+      if (settled) return;
+      settled = true;
+      ok.removeEventListener('click', onOk);
+      resolve(value);
+    };
+    const onOk = () => {
+      finish(true);
+      closeLayer($('confirmOverlay'));
+    };
+
+    ok.addEventListener('click', onOk);
+    openLayer($('confirmOverlay'), () => finish(false));
+  });
 }
 
-function getAvatarDisplayUrl(url, size = 200) {
-  if (!url) return null;
-  if (url.includes('res.cloudinary.com') && url.includes('/upload/')) {
-    return url.replace('/upload/', `/upload/w_${size},h_${size},c_fill,q_auto,f_auto/`);
+async function requestClose(el) {
+  if (!layers.some(l => l.el === el)) return;
+  if (el === $('editOverlay') && Object.keys(editChanges()).length) {
+    const leave = await askConfirm('لديك تعديلات لم تُحفظ. هل تريد تجاهلها؟', 'تجاهل التعديلات');
+    if (!leave) return;
   }
-  return url;
+  closeLayer(el);
 }
 
-function renderAll() {
-  if (!profileData) return;
-  renderAvatar();
-  renderBadge();
-  renderVerifyPill();
-  renderBasicInfo();
-  renderMeta();
-  renderActions();
-  renderStats();
-  renderTabs();
-  renderAboutFields();
-}
-
-function renderAvatar() {
-  const av = document.getElementById('avatar');
-  const editBtn = document.getElementById('avatarEditBtn');
-  if (profileData?.avatarUrl) av.innerHTML = `<img src="${getAvatarDisplayUrl(profileData.avatarUrl, 240)}" alt="">`;
-  else av.textContent = (profileData?.name || 'U').charAt(0).toUpperCase();
-  if (isMyProfile) {
-    editBtn.classList.add('show');
-    document.getElementById('settingsBtn').style.display = 'flex';
-  }
-}
-
-function getBadgeHTML(u) {
-  if (!u) return '';
-  const bt = u.badgeType || (u.role === 'admin' ? 'admin' : u.role === 'ta' ? 'ta' : u.role === 'doctor' ? 'doctor' : 'student');
-  const map = {
-    founder: `<span class="badge badge-founder"><i class="fas fa-crown"></i> Founder</span>`,
-    admin:   `<span class="badge badge-admin"><i class="fas fa-shield-alt"></i> Admin</span>`,
-    doctor:  `<span class="badge badge-doctor"><i class="fas fa-user-md"></i> Doctor</span>`,
-    ta:      `<span class="badge badge-ta"><i class="fas fa-graduation-cap"></i> TA</span>`,
-    student: `<span class="badge badge-student"><i class="fas fa-user-graduate"></i> Student</span>`
-  };
-  let html = map[bt] || map.student;
-  let verified = false;
-  if (u.isVerified) {
-    const until = toDate(u.verifiedUntil);
-    verified = !until || until > new Date();
-  }
-  if (verified) html += ` <span class="verified-mark" title="Verified"><i class="fas fa-check-circle"></i></span>`;
-  return html;
-}
-
-function renderBadge() { document.getElementById('profileBadge').innerHTML = getBadgeHTML(profileData); }
-
-function renderVerifyPill() {
-  const el = document.getElementById('verifyPill');
-  if (!el) return;
-  el.innerHTML = '';
-  if (!isMyProfile) return;
-  if (profileData?.badgeType === 'founder') return;
-  const isVerified = profileData?.isVerified && (!profileData.verifiedUntil || toDate(profileData.verifiedUntil) > new Date());
-  if (isVerified) return;
-  if (hasPendingVerification) {
-    el.innerHTML = `<span class="verify-pill pending"><i class="fas fa-hourglass-half"></i> قيد المراجعة</span>`;
-  } else {
-    el.innerHTML = `<span class="verify-pill" onclick="openVerification()"><i class="fas fa-shield-alt"></i> احصل على التوثيق</span>`;
-  }
-}
-
-function renderBasicInfo() {
-  document.getElementById('profileName').textContent = profileData?.name || 'بدون اسم';
-  document.getElementById('profileUsername').textContent = profileData?.username ? '@' + profileData.username : '';
-  const bioEl = document.getElementById('profileBio');
-  if (profileData?.bio && canViewField('bio', profileData, currentUser.uid, isFollowing)) {
-    bioEl.textContent = profileData.bio;
-    bioEl.classList.remove('bio-empty');
-  } else {
-    bioEl.textContent = isMyProfile ? 'أضف نبذة عنك' : 'لا توجد نبذة';
-    bioEl.classList.add('bio-empty');
-  }
-}
-
-function renderMeta() {
-  const meta = document.getElementById('profileMeta');
-  const items = [];
-  if (profileData?.university && canViewField('university', profileData, currentUser.uid, isFollowing)) {
-    items.push(`<span><i class="fas fa-university"></i> ${escapeHtml(profileData.university)}</span>`);
-  }
-  const created = toDate(profileData?.createdAt);
-  if (created) items.push(`<span><i class="fas fa-calendar"></i> انضم ${created.toLocaleDateString('ar-EG', { month: 'short', year: 'numeric' })}</span>`);
-  meta.innerHTML = items.join('');
-}
-
-function renderActions() {
-  const el = document.getElementById('actionsRow');
-  if (isMyProfile) {
-    el.innerHTML = `
-      <button class="btn btn-outline" onclick="openEditProfile()"><i class="fas fa-edit"></i> تعديل البيانات</button>
-      <button class="btn btn-primary" onclick="showToast('المنشورات قريباً')"><i class="fas fa-plus"></i> إنشاء منشور</button>
-    `;
+function onBack() {
+  if (layers.length) {
+    requestClose(layers[layers.length - 1].el);
     return;
   }
-  const bt = profileData?.badgeType || profileData?.role;
-  const isDocOrTA = bt === 'doctor' || bt === 'ta';
-  el.innerHTML = `<button class="btn ${isFollowing ? 'btn-following' : 'btn-follow'}" onclick="toggleFollow()"><i class="fas fa-${isFollowing ? 'user-check' : 'user-plus'}"></i> ${isFollowing ? 'متابَع' : 'متابعة'}</button><button class="btn btn-outline" onclick="showToast('قريباً')"><i class="fas fa-comment"></i> مراسلة</button>${isDocOrTA ? `<button class="btn btn-outline" onclick="showToast('قريباً')"><i class="fas fa-question-circle"></i> اسأل</button>` : ''}`;
+  const ref = document.referrer;
+  if (ref && ref.startsWith(location.origin) && history.length > 1) history.back();
+  else location.href = 'app.html';
+}
+
+/* =========================================================
+   5) العرض الرئيسي
+   ========================================================= */
+function render() {
+  if (!S.data) return;
+  const owner = isOwnerView();
+
+  // إظهار عناصر صاحب الحساب أو إخفاؤها حسب طريقة العرض
+  document.querySelectorAll('[data-own-only]').forEach(el => { el.hidden = !owner; });
+  $('modeSwitch').hidden = !S.isMine;
+  $('settingsBtn').hidden = !S.isMine;
+  $('actionsOwn').hidden = !S.isMine;
+  $('actionsOther').hidden = S.isMine;
+  $('editBtn').hidden = !owner;
+
+  renderModeButtons();
+  renderHero(owner);
+  renderStats();
+  renderFollow();
+  renderFields(owner);
+  renderVerifyUI(owner);
+  renderCompletion();
+
+  // إذا أصبح التبويب الحالي مخفياً في هذا العرض نعود للمعلومات
+  const active = document.querySelector('#tabs .tab.active');
+  if (active && active.hidden) switchTab('info');
+}
+
+function renderModeButtons() {
+  $$('#modeSwitch [data-mode]').forEach(b => {
+    const on = b.dataset.mode === S.mode;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', String(on));
+  });
+}
+
+function renderHero(owner) {
+  const d = S.data;
+  const name = d.name || 'مستخدم';
+  $('heroName').textContent = name;
+  document.title = `ClearNote — ${name}`;
+  $('heroUsername').textContent = d.username ? '@' + d.username : '';
+  $('copyUsernameBtn').hidden = !d.username;
+  renderAvatar(d);
+  renderBadges(d);
+  renderBio(owner);
+  renderChips();
+}
+
+function renderAvatar(d) {
+  const url = avatarThumb(d.avatarUrl);
+  const img = $('avatarImg');
+  const init = $('avatarInitial');
+  if (url) {
+    if (img.getAttribute('src') !== url) img.src = url;
+    img.hidden = false;
+    init.hidden = true;
+  } else {
+    img.removeAttribute('src');
+    img.hidden = true;
+    init.hidden = false;
+    init.textContent = initialOf(d.name);
+  }
+}
+
+function renderBadges(d) {
+  const type = badgeTypeOf(d);
+  const b = BADGE[type];
+  let html = `<span class="badge badge-${type}"><i class="fa-solid ${b.icon}" aria-hidden="true"></i>${b.label}</span>`;
+  if (isVerifiedNow(d)) {
+    html += `<span class="verified-mark" title="حساب موثّق"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></span>`;
+  }
+  $('badges').innerHTML = html;
+}
+
+function renderBio(owner) {
+  const el = $('bio');
+  const text = (S.data.bio || '').trim();
+  const show = text ? canSee('bio') : owner;
+  el.hidden = !show;
+  if (!show) return;
+  el.textContent = text || 'أضف نبذة تعرّف بها زملاءك';
+  el.classList.toggle('is-empty', !text);
+}
+
+function renderChips() {
+  const d = S.data;
+  const items = [];
+  if (d.university && canSee('university')) items.push(['fa-building-columns', d.university]);
+  const joined = toMs(d.createdAt);
+  if (joined) items.push(['fa-calendar-days', `انضم ${fmtDate(joined)}`]);
+  $('chips').innerHTML = items
+    .map(([icon, text]) => `<span class="chip"><i class="fa-solid ${icon}" aria-hidden="true"></i>${escapeHtml(text)}</span>`)
+    .join('');
 }
 
 function renderStats() {
-  document.getElementById('postsCount').textContent = profileData?.postsCount || 0;
-  document.getElementById('followersCount').textContent = profileData?.followersCount || 0;
-  document.getElementById('followingCount').textContent = profileData?.followingCount || 0;
+  $('followersCount').textContent = fmtNum(S.data.followersCount || 0);
+  $('followingCount').textContent = fmtNum(S.data.followingCount || 0);
 }
 
-function renderTabs() {
-  if (isMyProfile) {
-    document.getElementById('subsTabBtn').style.display = 'inline-block';
-    document.getElementById('devicesTabBtn').style.display = 'inline-block';
-    document.getElementById('historyBtn').style.display = 'flex';
+function renderFollow() {
+  const btn = $('followBtn');
+  btn.classList.toggle('btn-following', S.following);
+  btn.classList.toggle('btn-follow', !S.following);
+  btn.setAttribute('aria-pressed', String(S.following));
+  $('followText').textContent = S.following ? 'أتابع' : 'متابعة';
+  btn.querySelector('i').className = S.following ? 'fa-solid fa-user-check' : 'fa-solid fa-user-plus';
+}
+
+function renderFields(owner) {
+  const d = S.data;
+  setText('fv-name', d.name);
+  setText('fv-username', d.username ? '@' + d.username : '');
+  setText('fv-email', d.email || S.user?.email || '');
+  rowOf('email').hidden = !owner;
+
+  ['university', 'uniEmail', 'phone'].forEach(key => {
+    const row = rowOf(key);
+    row.hidden = !canSee(key);
+    setText('fv-' + key, d[key]);
+  });
+
+  renderNid(owner);
+
+  // أزرار النسخ تظهر فقط إذا كانت هناك قيمة
+  $$('[data-copy]').forEach(b => { b.hidden = !copyValueFor(b.dataset.copy); });
+
+  // أزرار "من يرى" الصغيرة لصاحب الحساب فقط
+  $$('[data-privacy]').forEach(btn => {
+    const key = btn.dataset.privacy;
+    const meta = PRIV[privacyOf(key)] || PRIV.followers;
+    btn.innerHTML = `<i class="fa-solid ${meta.icon}" aria-hidden="true"></i><span>${meta.label}</span>`;
+    btn.hidden = !owner;
+  });
+}
+
+function renderNid(owner) {
+  const el = $('fv-nationalId');
+  const reveal = owner && S.nidShown && !!S.data.nationalId;
+  el.textContent = reveal ? S.data.nationalId : NID_MASK;
+  el.classList.toggle('is-masked', !reveal);
+  const btn = $('nidRevealBtn');
+  btn.innerHTML = `<i class="fa-regular ${S.nidShown ? 'fa-eye-slash' : 'fa-eye'}" aria-hidden="true"></i>`;
+  btn.setAttribute('aria-label', S.nidShown ? 'إخفاء الرقم القومي' : 'إظهار الرقم القومي');
+}
+
+function renderVerifyUI(owner) {
+  const d = S.data;
+  const founder = badgeTypeOf(d) === 'founder';
+  const verified = isVerifiedNow(d);
+
+  const pill = $('verifyPill');
+  pill.hidden = !(owner && !founder && !verified);
+  pill.classList.toggle('is-pending', S.pending);
+  $('verifyPillText').textContent = S.pending ? 'طلب التوثيق قيد المراجعة' : 'وثّق حسابك';
+
+  const showCard = owner && !founder;
+  $('verifyCard').hidden = !showCard;
+  if (showCard) {
+    $('verifyText').textContent = verified
+      ? (d.verifiedUntil ? `حسابك موثّق حتى ${fmtDate(toMs(d.verifiedUntil))}` : 'حسابك موثّق')
+      : S.pending
+        ? 'طلبك قيد المراجعة، سنعلمك بالنتيجة قريباً'
+        : 'وثّق حسابك لتظهر علامة التوثيق بجانب اسمك';
+    $('verifyOpenBtn').textContent = verified ? 'تجديد' : S.pending ? 'عرض الحالة' : 'عرض الخيارات';
   }
 }
 
-/* ===== About Tab — Full fields + privacy ===== */
-function renderAboutFields() {
-  const container = document.getElementById('fieldsContainer');
-  if (!container) return;
+function renderCompletion() {
+  if (!isOwnerView()) return;
+  const d = S.data;
+  const missing = COMPLETE_ITEMS.filter(i => !i.ok(d));
+  const pct = Math.round(((COMPLETE_ITEMS.length - missing.length) / COMPLETE_ITEMS.length) * 100);
+  $('completePct').textContent = pct + '%';
+  $('completeFill').style.width = pct + '%';
+  $('completeText').textContent = pct === 100 ? 'ملفك مكتمل' : 'اكتمال الملف';
+  $('completeHint').textContent = missing.length
+    ? `أضف: ${missing.map(m => m.label).join('، ')}`
+    : 'ممتاز، كل البيانات الأساسية مضافة';
+  $('completeBox').dataset.first = missing.length ? missing[0].key : '';
+}
 
-  const fields = [
-    { key: 'name', label: 'الاسم', icon: 'fa-user', alwaysVisible: true, mono: false },
-    { key: 'username', label: 'اسم المستخدم', icon: 'fa-at', alwaysVisible: true, mono: false, prefix: '@' },
-    { key: 'bio', label: 'النبذة', icon: 'fa-quote-right', privacy: true },
-    { key: 'university', label: 'الجامعة', icon: 'fa-university', privacy: true },
-    { key: 'uniEmail', label: 'البريد الجامعي', icon: 'fa-envelope', privacy: true, mono: true },
-    { key: 'phone', label: 'رقم الهاتف', icon: 'fa-phone', privacy: true, mono: true },
-    { key: 'nationalId', label: 'الرقم القومي', icon: 'fa-id-card', alwaysPrivate: true, mono: true },
-    { key: 'role', label: 'الدور', icon: 'fa-user-tag', alwaysVisible: true },
-    { key: 'createdAt', label: 'تاريخ الانضمام', icon: 'fa-calendar', alwaysVisible: true },
-    { key: 'verified', label: 'الحالة', icon: 'fa-check-circle', alwaysVisible: true }
-  ];
+function onCompleteOpen() {
+  const key = $('completeBox').dataset.first;
+  if (key === 'avatar') openAvatar();
+  else openEdit(key);
+}
 
-  let html = '';
-  fields.forEach(f => {
-    // Special case: verified
-    if (f.key === 'verified') {
-      let vText = 'غير موثق';
-      if (profileData.isVerified) {
-        const until = toDate(profileData.verifiedUntil);
-        if (!until) vText = 'موثق ✓ (دائم)';
-        else if (until > new Date()) vText = `موثق حتى ${until.toLocaleDateString('ar-EG')}`;
-      }
-      html += fieldRow(f, vText, null);
-      return;
+async function refreshData() {
+  try {
+    const fresh = await getUserData(S.profileUid);
+    if (fresh) S.data = fresh;
+  } catch (err) {
+    console.error(err);
+  }
+  render();
+}
+
+/* =========================================================
+   6) التبويبات
+   ========================================================= */
+function switchTab(name) {
+  $$('#tabs .tab').forEach(t => {
+    const on = t.dataset.tab === name;
+    t.classList.toggle('active', on);
+    t.setAttribute('aria-selected', String(on));
+  });
+  ['info', 'subs', 'devices', 'history'].forEach(n => {
+    $('pane-' + n).classList.toggle('active', n === name);
+  });
+  if (name === 'subs') ensureSubs();
+  if (name === 'devices') ensureDevices();
+  if (name === 'history') ensureHistory();
+}
+
+/* ---------- الاشتراكات (تُحمّل عند فتح التبويب فقط) ---------- */
+function ensureSubs() {
+  if (S.subsStarted || !S.isMine) return;
+  S.subsStarted = true;
+  $('subsLoading').hidden = false;
+  S.subsUnsub = listenUserSubscriptions(S.profileUid, (subs) => renderSubs(subs || []));
+}
+
+async function renderSubs(subs) {
+  const token = ++S.subsToken;
+  $('subsLoading').hidden = true;
+  $('subsEmpty').hidden = subs.length > 0;
+  await loadLessonCounts(subs.map(s => s.subjectId).filter(Boolean));
+  if (token !== S.subsToken) return;
+  $('subsList').innerHTML = subs.map(subCardHtml).join('');
+}
+
+// عدد الدروس لكل مادة: استعلام واحد لكل 10 مواد بدلاً من استعلام لكل مادة
+async function loadLessonCounts(ids) {
+  const missing = [...new Set(ids)].filter(id => !S.lessonCounts.has(id));
+  if (!missing.length) return;
+  const chunks = [];
+  for (let i = 0; i < missing.length; i += 10) chunks.push(missing.slice(i, i + 10));
+
+  await Promise.all(chunks.map(async (chunk) => {
+    try {
+      const snap = await getDocs(query(collection(db, 'content_tree'), where('parentId', 'in', chunk)));
+      const counts = new Map(chunk.map(id => [id, 0]));
+      snap.forEach(d => {
+        const x = d.data();
+        if (!String(x.type || '').startsWith('module_') && counts.has(x.parentId)) {
+          counts.set(x.parentId, counts.get(x.parentId) + 1);
+        }
+      });
+      counts.forEach((v, k) => S.lessonCounts.set(k, v));
+    } catch (err) {
+      console.error(err);
     }
+  }));
+}
 
-    // Special case: role
-    if (f.key === 'role') {
-      const bt = profileData.badgeType || profileData.role || 'student';
-      const roleText = bt === 'founder' ? 'Founder' : bt === 'admin' ? 'Admin' : bt === 'doctor' ? 'Doctor' : bt === 'ta' ? 'TA' : 'Student';
-      html += fieldRow(f, roleText, null);
-      return;
+function subCardHtml(s) {
+  const id = s.subjectId || '';
+  const exp = toMs(s.expiresAt);
+  const left = exp ? Math.ceil((exp - Date.now()) / 86400000) : null;
+  let days = '—';
+  let cls = '';
+  if (left !== null) {
+    if (left <= 0) { days = 'انتهى'; cls = 'danger'; }
+    else {
+      days = `متبقي ${fmtNum(left)} يوم`;
+      if (left <= 5) cls = 'warn';
     }
+  }
+  const started = fmtDate(toMs(s.createdAt));
+  const lessons = S.lessonCounts.get(id);
+  const meta = [
+    started ? `بدأ ${started}` : '',
+    lessons != null ? `${fmtNum(lessons)} درس` : '',
+  ].filter(Boolean).map(escapeHtml).join(' · ');
 
-    // Special case: createdAt
-    if (f.key === 'createdAt') {
-      const d = toDate(profileData.createdAt);
-      html += fieldRow(f, d ? d.toLocaleDateString('ar-EG') : '—', null);
-      return;
-    }
+  return `<article class="sub-card">
+    <div class="sub-top">
+      <h4 class="sub-title">${escapeHtml(s.subjectName || 'مادة')}</h4>
+      <span class="sub-days ${cls}">${escapeHtml(days)}</span>
+    </div>
+    ${meta ? `<div class="sub-meta">${meta}</div>` : ''}
+    <a class="sub-go" href="app.html?subject=${encodeURIComponent(id)}">فتح المادة <i class="fa-solid fa-arrow-left" aria-hidden="true"></i></a>
+  </article>`;
+}
 
-    // National ID — always private
-    if (f.alwaysPrivate) {
-      if (isMyProfile) {
-        html += fieldRow(f, profileData.nationalId || '—', null);
-      } else {
-        html += fieldRow(f, '••••••••••', 'masked');
-      }
-      return;
-    }
+/* ---------- الأجهزة ---------- */
+function ensureDevices() {
+  if (S.devicesStarted || !S.isMine) return;
+  S.devicesStarted = true;
+  S.devicesUnsub = listenUserDevices(S.profileUid, (devs) => renderDevices(devs || []));
+}
 
-    // Privacy check for other users
-    if (!isMyProfile && f.privacy) {
-      if (!canViewField(f.key, profileData, currentUser.uid, isFollowing)) {
-        html += fieldRow(f, 'مخفي', 'masked');
+function renderDevices(devs) {
+  $('devicesEmpty').hidden = devs.length > 0;
+  const sorted = [...devs].sort((a, b) => Number(!!b.isPrimary) - Number(!!a.isPrimary));
+  $('devicesList').innerHTML = sorted.map(dv => {
+    const isThis = !!S.currentFp && dv.id === S.currentFp;
+    const [cls, label] = dv.status === 'approved' ? ['ok', 'موافق']
+      : dv.status === 'blocked' ? ['blocked', 'محظور']
+      : ['pending', 'قيد الانتظار'];
+    const icon = /android|iphone|ipad/i.test(dv.userAgent || '') ? 'fa-mobile-screen' : 'fa-laptop';
+    return `<div class="device${isThis ? ' is-this' : ''}">
+      <span class="field-ico"><i class="fa-solid ${icon}" aria-hidden="true"></i></span>
+      <div class="field-text device-txt">
+        <strong>${escapeHtml(deviceName(dv.userAgent))}${isThis ? ' — الحالي' : ''}${dv.isPrimary ? ' · رئيسي' : ''}</strong>
+      </div>
+      <span class="device-st ${cls}">${label}</span>
+    </div>`;
+  }).join('');
+}
+
+/* ---------- السجل ---------- */
+async function ensureHistory() {
+  if (S.historyLoaded || !S.isMine) return;
+  S.historyLoaded = true;
+  $('historyLoading').hidden = false;
+  $('historyEmpty').hidden = true;
+  $('historyList').innerHTML = '';
+  try {
+    const items = await getProfileHistory(S.profileUid, 100);
+    if (!items || !items.length) $('historyEmpty').hidden = false;
+    else $('historyList').innerHTML = items.map(historyItemHtml).join('');
+  } catch (err) {
+    console.error(err);
+    S.historyLoaded = false;
+    showToast('تعذّر تحميل السجل');
+  } finally {
+    $('historyLoading').hidden = true;
+  }
+}
+
+function historyValue(h, which) {
+  if (h.field === 'avatarUrl') return '(صورة)';
+  const v = which === 'old' ? h.oldValue : h.newValue;
+  if (v === null || v === undefined || v === '') return '—';
+  return String(v);
+}
+
+function historyItemHtml(h) {
+  const who = h.editedBy === 'self' ? 'أنت' : 'الإدارة';
+  return `<div class="history-item">
+    <strong class="hi-field">${escapeHtml(h.fieldLabel || h.field || 'حقل')}</strong>
+    <div class="hi-change">
+      <span class="hi-old">${escapeHtml(historyValue(h, 'old'))}</span>
+      <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+      <span class="hi-new">${escapeHtml(historyValue(h, 'new'))}</span>
+    </div>
+    <small class="hi-time">${escapeHtml(who)} · ${escapeHtml(fmtDateTime(toMs(h.editedAt)))}</small>
+  </div>`;
+}
+
+/* =========================================================
+   7) تعديل البيانات
+   ========================================================= */
+function readEditForm() {
+  return {
+    name: $('ed-name').value.trim(),
+    username: $('ed-username').value.trim().replace(/^@+/, ''),
+    bio: $('ed-bio').value.trim(),
+    university: $('ed-university').value.trim(),
+    uniEmail: $('ed-uniEmail').value.trim(),
+    phone: $('ed-phone').value.trim(),
+  };
+}
+
+function editChanges() {
+  if (!S.editSnapshot) return {};
+  const now = readEditForm();
+  const out = {};
+  EDIT_KEYS.forEach(k => {
+    if ((now[k] || '') !== (S.editSnapshot[k] || '')) out[k] = now[k];
+  });
+  return out;
+}
+
+function updateEditUI() {
+  $('bioCount').textContent = $('ed-bio').value.length;
+  $('editSaveBtn').disabled = S.savingEdit || Object.keys(editChanges()).length === 0;
+}
+
+function openEdit(focusKey = '') {
+  const d = S.data;
+  if (!d) return;
+  $('ed-name').value = d.name || '';
+  $('ed-username').value = d.username || '';
+  $('ed-bio').value = d.bio || '';
+  $('ed-university').value = d.university || '';
+  $('ed-uniEmail').value = d.uniEmail || '';
+  $('ed-phone').value = d.phone || '';
+  $('ed-nationalId').value = d.nationalId || '';
+  S.editSnapshot = readEditForm();
+  setMsg($('editMsg'), '');
+  updateEditUI();
+  openLayer($('editOverlay'));
+  if (focusKey && EDIT_INPUT[focusKey]) {
+    setTimeout(() => $(EDIT_INPUT[focusKey])?.focus(), 250);
+  }
+}
+
+function validateEdit(v) {
+  if (!v.name) return 'الاسم مطلوب';
+  if (v.username && !USERNAME_RE.test(v.username)) {
+    return 'اسم المستخدم: أحرف إنجليزية وأرقام و _ فقط، من 3 إلى 30 حرفاً';
+  }
+  if (v.uniEmail && !EMAIL_RE.test(v.uniEmail)) return 'صيغة بريد الجامعة غير صحيحة';
+  if (v.phone && !PHONE_RE.test(v.phone)) return 'رقم الهاتف غير صحيح';
+  return '';
+}
+
+async function isUsernameTaken(name, uid) {
+  const snap = await getDocs(query(collection(db, 'users'), where('username', '==', name), limit(2)));
+  return snap.docs.some(d => d.id !== uid);
+}
+
+async function onEditSubmit(e) {
+  e.preventDefault();
+  if (S.savingEdit) return;
+  const values = readEditForm();
+  const changes = editChanges();
+  if (!Object.keys(changes).length) return;
+
+  const err = validateEdit(values);
+  if (err) { setMsg($('editMsg'), err); return; }
+
+  S.savingEdit = true;
+  updateEditUI();
+  setMsg($('editMsg'), '');
+  try {
+    if ('username' in changes && values.username) {
+      const taken = await isUsernameTaken(values.username, S.profileUid);
+      if (taken) {
+        setMsg($('editMsg'), 'اسم المستخدم مستخدم بالفعل، اختر اسماً آخر');
         return;
       }
     }
+    const result = await updateUserProfile(S.profileUid, changes, 'self');
+    S.historyLoaded = false;
+    await refreshData();
+    S.editSnapshot = null;
+    closeLayer($('editOverlay'));
+    const n = Array.isArray(result) ? result.length : Object.keys(changes).length;
+    showToast(n ? `تم تحديث ${n} حقل` : 'لا تغييرات');
+  } catch (error) {
+    console.error(error);
+    setMsg($('editMsg'), 'تعذّر حفظ البيانات، حاول مرة أخرى');
+  } finally {
+    S.savingEdit = false;
+    updateEditUI();
+  }
+}
 
-    // Value
-    let value = profileData[f.key];
-    if (f.key === 'username' && value) value = '@' + value;
-    if (f.key === 'bio' && value && value.length > 60) value = value.slice(0, 60) + '...';
+/* =========================================================
+   8) الصورة الشخصية والعرض الكامل
+   ========================================================= */
+function openAvatar() {
+  if (!S.isMine || !S.data) return;
+  S.avatarFile = null;
+  $('avatarInput').value = '';
+  $('avatarSaveBtn').disabled = true;
+  $('avatarProgress').textContent = '';
+  setMsg($('avatarMsg'), '');
 
-    // Privacy btn for own profile
-    const privacyBtn = (isMyProfile && f.privacy) ? getPrivacyButton(f.key) : '';
+  const url = avatarThumb(S.data.avatarUrl);
+  const img = $('avatarPreview');
+  const init = $('avatarPreviewInitial');
+  if (url) {
+    img.src = url;
+    img.hidden = false;
+    init.hidden = true;
+  } else {
+    img.removeAttribute('src');
+    img.hidden = true;
+    init.hidden = false;
+    init.textContent = initialOf(S.data.name);
+  }
+  openLayer($('avatarOverlay'));
+}
 
-    html += fieldRow(f, value || '—', null, privacyBtn, f.mono);
+function onAvatarPicked(e) {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  if (!file.type.startsWith('image/')) {
+    S.avatarFile = null;
+    $('avatarSaveBtn').disabled = true;
+    setMsg($('avatarMsg'), 'اختر ملف صورة فقط');
+    return;
+  }
+  if (file.size > AVATAR_MAX) {
+    S.avatarFile = null;
+    $('avatarSaveBtn').disabled = true;
+    setMsg($('avatarMsg'), 'حجم الصورة يتجاوز 10 ميجا');
+    return;
+  }
+  setMsg($('avatarMsg'), '');
+  S.avatarFile = file;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = $('avatarPreview');
+    img.src = reader.result;
+    img.hidden = false;
+    $('avatarPreviewInitial').hidden = true;
+  };
+  reader.readAsDataURL(file);
+  $('avatarSaveBtn').disabled = false;
+}
+
+async function onAvatarSave() {
+  if (!S.avatarFile || S.savingAvatar) return;
+  S.savingAvatar = true;
+  $('avatarSaveBtn').disabled = true;
+  $('avatarPickBtn').disabled = true;
+  $('avatarProgress').textContent = 'جارٍ رفع الصورة…';
+  setMsg($('avatarMsg'), '');
+  try {
+    const url = await uploadAvatar(S.avatarFile);
+    if (!url) throw new Error('no-url');
+    await updateUserProfile(S.profileUid, { avatarUrl: url }, 'self');
+    S.historyLoaded = false;
+    await refreshData();
+    S.avatarFile = null;
+    closeLayer($('avatarOverlay'));
+    showToast('تم تحديث الصورة الشخصية');
+  } catch (err) {
+    console.error(err);
+    setMsg($('avatarMsg'), 'تعذّر رفع الصورة، حاول مرة أخرى');
+  } finally {
+    S.savingAvatar = false;
+    $('avatarPickBtn').disabled = false;
+    $('avatarSaveBtn').disabled = !S.avatarFile;
+    $('avatarProgress').textContent = '';
+  }
+}
+
+function openLightbox(rawUrl) {
+  if (!rawUrl) return;
+  $('lbImg').src = avatarFull(rawUrl);
+  openLayer($('lightbox'), () => $('lbImg').removeAttribute('src'));
+}
+
+/* =========================================================
+   9) الخصوصية
+   ========================================================= */
+function openPrivacy(key) {
+  if (!isOwnerView()) return;
+  S.privacyField = key;
+  $('privacyTitle').textContent = `من يرى ${FIELD_NAME[key] || 'هذا الحقل'}؟`;
+  const current = privacyOf(key);
+  $$('#privacyOverlay .opt').forEach(o => o.classList.toggle('active', o.dataset.value === current));
+  openLayer($('privacyOverlay'), () => { S.privacyField = null; });
+}
+
+async function setPrivacy(value) {
+  const key = S.privacyField;
+  if (!key) return;
+  if (privacyOf(key) === value) {
+    closeLayer($('privacyOverlay'));
+    return;
+  }
+  const prev = S.data.privacy || {};
+  const next = { ...prev, [key]: value };
+  S.data = { ...S.data, privacy: next };
+  closeLayer($('privacyOverlay'));
+  render();
+  try {
+    await updateDoc(doc(db, 'users', S.user.uid), { privacy: next });
+    showToast('تم تحديث الخصوصية');
+  } catch (err) {
+    console.error(err);
+    S.data = { ...S.data, privacy: prev };
+    render();
+    showToast('تعذّر حفظ الخصوصية');
+  }
+}
+
+/* =========================================================
+   10) المتابعة والقوائم
+   ========================================================= */
+async function onFollowClick() {
+  if (S.isMine || S.followBusy || !S.data) return;
+  S.followBusy = true;
+  const was = S.following;
+  S.following = !was;
+  S.data = { ...S.data, followersCount: Math.max(0, (S.data.followersCount || 0) + (was ? -1 : 1)) };
+  render();
+
+  try {
+    if (was) await unfollowUser(S.user.uid, S.profileUid);
+    else await followUser(S.user.uid, S.profileUid);
+  } catch (err) {
+    console.error(err);
+    S.following = was;
+    S.data = { ...S.data, followersCount: Math.max(0, (S.data.followersCount || 0) + (was ? 1 : -1)) };
+    render();
+    showToast('تعذّر تنفيذ المتابعة، حاول مرة أخرى');
+    S.followBusy = false;
+    return;
+  }
+  await refreshData();
+  S.followBusy = false;
+}
+
+function fetchUsersByIds(ids) {
+  if (!ids.length) return Promise.resolve([]);
+  const chunks = [];
+  for (let i = 0; i < ids.length; i += 10) chunks.push(ids.slice(i, i + 10));
+  return Promise.all(chunks.map(c =>
+    getDocs(query(collection(db, 'users'), where(documentId(), 'in', c)))
+  )).then(snaps => {
+    const map = new Map();
+    snaps.forEach(s => s.forEach(d => map.set(d.id, { ...d.data(), uid: d.id })));
+    return ids.map(id => map.get(id)).filter(Boolean);
+  });
+}
+
+function userRowHtml(u) {
+  const av = normUrl(u.avatarUrl);
+  const inner = av
+    ? `<img src="${escapeHtml(avatarSmall(av))}" alt="" loading="lazy" decoding="async">`
+    : `<span>${escapeHtml(initialOf(u.name))}</span>`;
+  return `<a class="user-row" href="profile.html?uid=${encodeURIComponent(u.uid)}">
+    <span class="u-av">${inner}</span>
+    <span class="u-info">
+      <strong class="u-name">${escapeHtml(u.name || 'مستخدم')}</strong>
+      <small class="u-sub">${u.username ? '@' + escapeHtml(u.username) : ''}</small>
+    </span>
+    <i class="fa-solid fa-chevron-left chev" aria-hidden="true"></i>
+  </a>`;
+}
+
+function openList(kind) {
+  S.list = { kind, lastDoc: null, seen: new Set(), loading: false, done: false };
+  $('listTitle').textContent = kind === 'followers' ? 'المتابعون' : 'يتابع';
+  $('listItems').innerHTML = '';
+  $('listEmpty').hidden = true;
+  $('listMoreBtn').hidden = true;
+  openLayer($('listOverlay'), () => { S.list = null; });
+  loadListPage();
+}
+
+// تحميل دفعة واحدة من المتابعين أو المتابَعين، ثم جلب بياناتهم دفعة واحدة
+async function loadListPage() {
+  const L = S.list;
+  if (!L || L.loading || L.done) return;
+  L.loading = true;
+  $('listLoading').hidden = false;
+  $('listMoreBtn').hidden = true;
+  try {
+    const mine = L.kind === 'followers' ? 'followedUid' : 'followerUid';
+    const theirs = L.kind === 'followers' ? 'followerUid' : 'followedUid';
+    const parts = [where(mine, '==', S.profileUid)];
+    if (L.lastDoc) parts.push(startAfter(L.lastDoc));
+    parts.push(limit(PAGE_SIZE));
+
+    const snap = await getDocs(query(collection(db, 'follows'), ...parts));
+    if (snap.docs.length) L.lastDoc = snap.docs[snap.docs.length - 1];
+    if (snap.size < PAGE_SIZE) L.done = true;
+
+    const ids = [...new Set(snap.docs.map(d => d.data()[theirs]).filter(Boolean))]
+      .filter(id => !L.seen.has(id));
+    ids.forEach(id => L.seen.add(id));
+
+    const users = await fetchUsersByIds(ids);
+    if (S.list !== L) return; // أُغلقت النافذة أثناء التحميل
+    $('listItems').insertAdjacentHTML('beforeend', users.map(userRowHtml).join(''));
+  } catch (err) {
+    console.error(err);
+    showToast('تعذّر تحميل القائمة');
+  } finally {
+    if (S.list === L) {
+      L.loading = false;
+      $('listLoading').hidden = true;
+      $('listMoreBtn').hidden = L.done;
+      $('listEmpty').hidden = !(L.done && L.seen.size === 0);
+    }
+  }
+}
+
+/* =========================================================
+   11) التوثيق والدفع
+   ========================================================= */
+const planCards = () => $$('#planCarousel .plan-card');
+
+function selectPlan(id) {
+  S.planSelected = id;
+  planCards().forEach(c => c.classList.toggle('selected', c.dataset.plan === id));
+}
+
+function updatePlanCenter() {
+  const cards = planCards();
+  if (!cards.length) return;
+  const box = $('planCarousel').getBoundingClientRect();
+  const cx = box.left + box.width / 2;
+  let best = 0;
+  let bestDist = Infinity;
+  cards.forEach((c, i) => {
+    const r = c.getBoundingClientRect();
+    const dist = Math.abs(r.left + r.width / 2 - cx);
+    if (dist < bestDist) { bestDist = dist; best = i; }
+  });
+  S.planCenter = best;
+  $$('#planDots .dot').forEach((dot, i) => dot.classList.toggle('active', i === best));
+}
+
+function goPlan(delta) {
+  const cards = planCards();
+  const next = Math.min(cards.length - 1, Math.max(0, S.planCenter + delta));
+  cards[next].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+}
+
+function openVerify() {
+  if (!S.data || badgeTypeOf(S.data) === 'founder') return;
+  const free = ['ta', 'doctor'].includes(S.data.role);
+  $('roleBanner').hidden = !free;
+  $('planWrap').hidden = free;
+  $('planDots').hidden = free;
+  $('planInfo').hidden = free;
+  $('verifySubmitBtn').textContent = free ? 'إرسال الطلب المجاني' : 'متابعة للدفع';
+  $('verifySubmitBtn').disabled = S.pending;
+  setMsg($('verifyMsg'), S.pending ? 'لديك طلب توثيق قيد المراجعة بالفعل' : '', false);
+  openLayer($('verifyOverlay'));
+  if (!free) requestAnimationFrame(updatePlanCenter);
+}
+
+async function onVerifySubmit() {
+  if (S.pending || !S.data) return;
+  const free = ['ta', 'doctor'].includes(S.data.role);
+  const name = S.data.name || '';
+
+  if (free) {
+    try {
+      await requestVerification(S.user.uid, name, S.data.role, 'free', 'free', 0, 0, '');
+      S.pending = true;
+      closeLayer($('verifyOverlay'));
+      render();
+      showToast('تم إرسال طلب التوثيق المجاني');
+    } catch (err) {
+      console.error(err);
+      setMsg($('verifyMsg'), 'تعذّر إرسال الطلب، حاول مرة أخرى');
+    }
+    return;
+  }
+
+  const plan = VERIFICATION_PLANS.find(p => p.id === S.planSelected);
+  if (!plan) {
+    setMsg($('verifyMsg'), 'اختر باقة أولاً');
+    return;
+  }
+  S.plan = plan;
+  $('payPlanText').textContent = `الباقة: ${plan.name} — ${plan.price} ج لمدة ${plan.days} يوم`;
+  $('payNotes').value = '';
+  setMsg($('payMsg'), '');
+  openLayer($('payOverlay'));
+}
+
+async function onPaySubmit() {
+  const plan = S.plan;
+  if (!plan || S.savingPay) return;
+  S.savingPay = true;
+  $('paySubmitBtn').disabled = true;
+  const wallet = $('walletNum').textContent.trim();
+  const notes = $('payNotes').value.trim();
+  try {
+    await requestVerification(
+      S.user.uid, S.data.name || '', 'student', 'paid', plan.name, plan.price, plan.days,
+      `رقم المحفظة: ${wallet}` + (notes ? ` | ${notes}` : '')
+    );
+    S.pending = true;
+    closeLayer($('payOverlay'));
+    closeLayer($('verifyOverlay'));
+    render();
+    showToast('تم إرسال طلب التوثيق، سيراجعه الفريق');
+  } catch (err) {
+    console.error(err);
+    setMsg($('payMsg'), 'تعذّر إرسال الطلب، حاول مرة أخرى');
+  } finally {
+    S.savingPay = false;
+    $('paySubmitBtn').disabled = false;
+  }
+}
+
+async function onCopyWallet() {
+  const wallet = $('walletNum').textContent.trim();
+  if (!wallet || wallet.includes('X')) {
+    showToast('لم يتم ضبط رقم المحفظة بعد');
+    return;
+  }
+  showToast((await copyText(wallet)) ? 'تم نسخ رقم المحفظة' : 'تعذّر النسخ');
+}
+
+/* =========================================================
+   12) تغيير كلمة المرور
+   ========================================================= */
+function openPassword() {
+  $('passForm').reset();
+  setMsg($('passMsg'), '');
+  openLayer($('passOverlay'));
+}
+
+function passwordErrorText(err) {
+  const c = err?.code || '';
+  if (c === 'auth/wrong-password' || c === 'auth/invalid-credential') return 'كلمة المرور خطأ';
+  if (c === 'auth/weak-password') return 'كلمة المرور ضعيفة';
+  if (c === 'auth/too-many-requests') return 'محاولات كثيرة، انتظر قليلاً ثم أعد المحاولة';
+  if (c === 'auth/requires-recent-login') return 'سجّل الخروج ثم الدخول مجدداً وأعد المحاولة';
+  return 'تعذّر تغيير كلمة المرور، حاول مرة أخرى';
+}
+
+async function onPasswordSubmit(e) {
+  e.preventDefault();
+  if (S.savingPass) return;
+  const oldPwd = $('pw-old').value;
+  const newPwd = $('pw-new').value;
+  const confirmPwd = $('pw-confirm').value;
+
+  if (!oldPwd || !newPwd || !confirmPwd) { setMsg($('passMsg'), 'أكمل جميع الحقول'); return; }
+  if (newPwd.length < 6) { setMsg($('passMsg'), 'كلمة المرور الجديدة يجب ألا تقل عن 6 أحرف'); return; }
+  if (newPwd !== confirmPwd) { setMsg($('passMsg'), 'كلمتا المرور غير متطابقتين'); return; }
+  if (newPwd === oldPwd) { setMsg($('passMsg'), 'اختر كلمة مرور مختلفة عن الحالية'); return; }
+
+  S.savingPass = true;
+  $('passSaveBtn').disabled = true;
+  setMsg($('passMsg'), '');
+  try {
+    const cred = EmailAuthProvider.credential(S.user.email, oldPwd);
+    await reauthenticateWithCredential(S.user, cred);
+    await updatePassword(S.user, newPwd);
+    $('passForm').reset();
+    closeLayer($('passOverlay'));
+    showToast('تم تغيير كلمة المرور');
+  } catch (err) {
+    console.error(err);
+    setMsg($('passMsg'), passwordErrorText(err));
+  } finally {
+    S.savingPass = false;
+    $('passSaveBtn').disabled = false;
+  }
+}
+
+/* =========================================================
+   13) المشاركة والنسخ
+   ========================================================= */
+function profileLink() {
+  return `${location.origin}${location.pathname}?uid=${encodeURIComponent(S.profileUid)}`;
+}
+
+async function shareProfile() {
+  const url = profileLink();
+  const name = S.data?.name || 'ClearNote';
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: `ClearNote — ${name}`, text: `ملف ${name} على ClearNote`, url });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  const ok = await copyText(url);
+  showToast(ok ? 'تم نسخ رابط الملف' : 'تعذّر نسخ الرابط');
+}
+
+/* =========================================================
+   14) تسجيل الخروج والتنظيف
+   ========================================================= */
+function cleanup() {
+  if (typeof S.subsUnsub === 'function') S.subsUnsub();
+  if (typeof S.devicesUnsub === 'function') S.devicesUnsub();
+  S.subsUnsub = null;
+  S.devicesUnsub = null;
+}
+
+async function onLogout() {
+  const ok = await askConfirm('هل تريد تسجيل الخروج من حسابك؟', 'تسجيل الخروج');
+  if (!ok) return;
+  cleanup();
+  try { await signOutUser(); } catch (err) { console.error(err); }
+  goTo('index.html');
+}
+
+/* =========================================================
+   15) ربط الأحداث (مرة واحدة)
+   ========================================================= */
+function bindEvents() {
+  $('backBtn').addEventListener('click', onBack);
+
+  // الإعدادات
+  $('settingsBtn').addEventListener('click', () => openLayer($('settingsOverlay')));
+  $$('#settingsOverlay [data-action]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (btn.dataset.action === 'edit') openEdit();
+      else openPassword();
+      dropLayer($('settingsOverlay'));
+    });
+  });
+  $('logoutBtn').addEventListener('click', onLogout);
+
+  // الصورة
+  $('avatarBtn').addEventListener('click', () => {
+    if (S.data?.avatarUrl) openLightbox(S.data.avatarUrl);
+    else if (isOwnerView()) openAvatar();
+  });
+  $('avatarEditBtn').addEventListener('click', openAvatar);
+  $('avatarPickBtn').addEventListener('click', () => $('avatarInput').click());
+  $('avatarInput').addEventListener('change', onAvatarPicked);
+  $('avatarSaveBtn').addEventListener('click', onAvatarSave);
+  $('avatarImg').addEventListener('error', () => {
+    $('avatarImg').hidden = true;
+    $('avatarInitial').hidden = false;
   });
 
-  container.innerHTML = html;
-}
+  // مقياس الاكتمال
+  $('completeBox').addEventListener('click', onCompleteOpen);
+  $('completeBox').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onCompleteOpen(); }
+  });
 
-function fieldRow(f, value, extraClass, privacyBtn = '', mono = false) {
-  return `
-    <div class="field-row">
-      <i class="fas ${f.icon} field-icon"></i>
-      <span class="field-label">${f.label}</span>
-      <span class="field-value ${extraClass || ''} ${mono ? 'mono' : ''}">${escapeHtml(String(value))}</span>
-      ${privacyBtn}
-    </div>
-  `;
-}
+  // التعديل
+  $('editBtn').addEventListener('click', () => openEdit());
+  $('editForm').addEventListener('input', updateEditUI);
+  $('editForm').addEventListener('submit', onEditSubmit);
 
-function getPrivacyButton(field) {
-  const priv = profileData.privacy?.[field] || DEFAULT_PRIVACY[field] || 'public';
-  return `<button class="privacy-btn ${priv}" onclick="openPrivacyModal('${field}')" title="من يرى ${FIELD_LABELS_AR[field] || field}?"><i class="fas ${PRIVACY_ICONS[priv]}"></i></button>`;
-}
+  // نسخ اسم المستخدم من الرأس
+  $('copyUsernameBtn').addEventListener('click', async () => {
+    const v = copyValueFor('username');
+    if (!v) return;
+    showToast((await copyText(v)) ? 'تم نسخ اسم المستخدم' : 'تعذّر النسخ');
+  });
 
-window.openPrivacyModal = function(field) {
-  const priv = profileData.privacy?.[field] || DEFAULT_PRIVACY[field] || 'public';
-  document.getElementById('privacyTitle').textContent = `من يرى ${FIELD_LABELS_AR[field] || field}؟`;
-  document.getElementById('privacyOptions').innerHTML = PRIVACY_OPTIONS.map(opt => {
-    const isActive = opt === priv;
-    return `
-      <div class="privacy-option ${opt} ${isActive ? 'active' : ''}" onclick="setPrivacy('${field}', '${opt}')">
-        <div class="po-icon"><i class="fas ${PRIVACY_ICONS[opt]}"></i></div>
-        <div class="po-text">
-          <div class="po-title">${PRIVACY_LABELS[opt]}</div>
-          <div class="po-sub">${opt === 'public' ? 'يظهر للجميع في حسابك' : opt === 'followers' ? 'يظهر فقط لمتابعيك' : 'لا يراه أحد غيرك'}</div>
-        </div>
-        <i class="fas fa-check-circle po-check"></i>
-      </div>
-    `;
-  }).join('');
-  document.getElementById('privacyModal').dataset.field = field;
-  document.getElementById('privacyModal').classList.add('active');
-};
+  // المشاركة
+  $$('[data-share]').forEach(b => b.addEventListener('click', shareProfile));
 
-window.setPrivacy = async function(field, opt) {
-  try {
-    const newPrivacy = { ...(profileData.privacy || {}), [field]: opt };
-    await updateUserProfile(currentUser.uid, { privacy: newPrivacy }, 'self');
-    profileData.privacy = newPrivacy;
-    closeModal('privacyModal');
-    renderAboutFields();
-    showToast(`تم تغيير خصوصية ${FIELD_LABELS_AR[field] || field} إلى "${PRIVACY_LABELS[opt]}"`);
-  } catch (e) {
-    console.error(e);
-    showToast('حدث خطأ', 'error');
-  }
-};
+  // المتابعة والقوائم
+  $('followBtn').addEventListener('click', onFollowClick);
+  $('statFollowers').addEventListener('click', () => openList('followers'));
+  $('statFollowing').addEventListener('click', () => openList('following'));
+  $('listMoreBtn').addEventListener('click', loadListPage);
 
-window.switchTab = function(tab) {
-  if ((tab === 'subs' || tab === 'devices') && !isMyProfile) return;
-  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-  const pane = document.getElementById('pane-' + tab);
-  if (pane) pane.classList.add('active');
-};
+  // تبديل العرض
+  $('modeSwitch').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-mode]');
+    if (!b) return;
+    S.mode = b.dataset.mode;
+    S.nidShown = false;
+    render();
+  });
 
-async function loadSubsAndDevices() {
-  try {
-    subsUnsub = listenUserSubscriptions(currentUser.uid, (subs) => { userSubs = subs; renderSubs(); });
-  } catch (e) { console.warn('subs listener failed:', e); }
-  try {
-    devicesUnsub = listenUserDevices(currentUser.uid, (devices) => {
-      userDevices = {}; devices.forEach(d => userDevices[d.id] = d); renderDevices();
-    });
-  } catch (e) { console.warn('devices listener failed:', e); }
+  // التبويبات
+  $('tabs').addEventListener('click', (e) => {
+    const t = e.target.closest('.tab');
+    if (t && !t.hidden) switchTab(t.dataset.tab);
+  });
+  $('historyCta').addEventListener('click', () => switchTab('history'));
 
-  try {
-    const snap = await getDocs(collection(db, 'content_tree'));
-    contentTree = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    renderSubs();
-  } catch (e) { console.warn('content_tree load failed:', e); }
-}
+  // الرقم القومي
+  $('nidRevealBtn').addEventListener('click', () => {
+    S.nidShown = !S.nidShown;
+    renderNid(isOwnerView());
+  });
 
-function findNodeById(id) { return contentTree.find(n => n.id === id); }
-function countLessonsInSubject(subjectId) { return contentTree.filter(n => n.parentId === subjectId && n.type && !n.type.startsWith('module_')).length; }
+  // التوثيق
+  $('verifyPill').addEventListener('click', openVerify);
+  $('verifyOpenBtn').addEventListener('click', openVerify);
+  $('verifySubmitBtn').addEventListener('click', onVerifySubmit);
+  $('planPrev').addEventListener('click', () => goPlan(-1));
+  $('planNext').addEventListener('click', () => goPlan(1));
+  planCards().forEach(c => c.addEventListener('click', () => selectPlan(c.dataset.plan)));
+  let planRaf = 0;
+  $('planCarousel').addEventListener('scroll', () => {
+    if (planRaf) return;
+    planRaf = requestAnimationFrame(() => { planRaf = 0; updatePlanCenter(); });
+  }, { passive: true });
 
-function renderSubs() {
-  const c = document.getElementById('subsListContainer');
-  if (!c) return;
-  const subs = Object.values(userSubs);
-  if (subs.length === 0) { c.innerHTML = `<div class="empty-block"><i class="fas fa-crown"></i><h3>لا يوجد اشتراكات</h3><p>اشترك من قسم المحتوى</p></div>`; return; }
-  c.innerHTML = subs.map(s => {
-    const subjectNode = findNodeById(s.subjectId);
-    const subjectName = subjectNode?.title || s.subjectName || 'مادة';
-    const lessonCount = countLessonsInSubject(s.subjectId);
-    const startDate = toDate(s.createdAt);
-    const endDate = toDate(s.expiresAt);
-    const daysLeft = endDate ? Math.ceil((endDate - new Date()) / 86400000) : 0;
-    let dayClass = '';
-    if (daysLeft <= 0) dayClass = 'danger'; else if (daysLeft <= 5) dayClass = 'warn';
-    const daysText = daysLeft <= 0 ? 'انتهى' : `متبقي ${daysLeft} يوم`;
-    const startStr = startDate ? startDate.toLocaleDateString('ar-EG', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
-    const endStr = endDate ? endDate.toLocaleDateString('ar-EG', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
-    return `<div class="sub-card" onclick="openSubject('${s.subjectId}')"><div class="sub-card-top"><div class="sub-card-title">${escapeHtml(subjectName)}</div><div class="sub-card-days ${dayClass}">${daysText}</div></div><div class="sub-card-meta"><span><i class="fas fa-layer-group"></i> ${lessonCount} درس</span><span><i class="fas fa-calendar-plus"></i> ${startStr}</span><span><i class="fas fa-calendar-check"></i> ${endStr}</span></div><div class="sub-card-arrow"><i class="fas fa-arrow-left"></i> الانتقال إلى المادة</div></div>`;
-  }).join('');
-}
+  // الدفع
+  $('paySubmitBtn').addEventListener('click', onPaySubmit);
+  $('copyWalletBtn').addEventListener('click', onCopyWallet);
 
-window.openSubject = function(subjectId) { window.location.href = `app.html?subject=${encodeURIComponent(subjectId)}`; };
+  // كلمة المرور
+  $('passForm').addEventListener('submit', onPasswordSubmit);
 
-function renderDevices() {
-  const c = document.getElementById('devicesListContainer');
-  if (!c) return;
-  const devs = Object.values(userDevices);
-  if (devs.length === 0) { c.innerHTML = `<div class="empty-block"><i class="fas fa-mobile-alt"></i><h3>لا يوجد أجهزة</h3></div>`; return; }
-  c.innerHTML = devs.map(d => {
-    const isThis = d.id === currentFp;
-    const st = d.status === 'approved' ? 'موافق' : d.status === 'blocked' ? 'محظور' : 'قيد الانتظار';
-    const cls = d.status === 'approved' ? 'ok' : d.status === 'blocked' ? 'blocked' : 'pending';
-    const primaryBadge = d.isPrimary ? `<span class="primary-badge"><i class="fas fa-star"></i> رئيسي</span>` : '';
-    return `<div class="device-item ${isThis ? 'this-device' : ''}"><div class="ua">${escapeHtml(d.userAgent || '')}</div><div class="st ${cls}">${primaryBadge}${st}${isThis ? ' — الحالي' : ''}</div></div>`;
-  }).join('');
-}
+  // الخصوصية
+  $$('#privacyOverlay .opt').forEach(o => {
+    o.addEventListener('click', () => setPrivacy(o.dataset.value));
+  });
 
-window.toggleFollow = async function() {
-  if (isMyProfile) return;
-  try {
-    if (isFollowing) {
-      await unfollowUser(currentUser.uid, profileUid);
-      isFollowing = false;
-      profileData.followersCount = Math.max(0, (profileData.followersCount || 0) - 1);
-      showToast('تم إلغاء المتابعة');
-    } else {
-      await followUser(currentUser.uid, profileUid);
-      isFollowing = true;
-      profileData.followersCount = (profileData.followersCount || 0) + 1;
-      showToast('تمت المتابعة ✓');
-    }
-    renderActions(); renderStats(); renderAboutFields();
-  } catch (e) { console.error(e); showToast('حدث خطأ', 'error'); }
-};
-
-window.openSettings = () => document.getElementById('settingsModal').classList.add('active');
-window.closeModal = (id) => document.getElementById(id).classList.remove('active');
-
-window.openEditProfile = function() {
-  closeModal('settingsModal');
-  document.getElementById('editNameInput').value = profileData?.name || '';
-  document.getElementById('editUsernameInput').value = profileData?.username || '';
-  document.getElementById('editBioInput').value = profileData?.bio || '';
-  document.getElementById('editUniversityInput').value = profileData?.university || '';
-  document.getElementById('editUniEmailInput').value = profileData?.uniEmail || '';
-  document.getElementById('editPhoneInput').value = profileData?.phone || '';
-  document.getElementById('editNationalInput').value = profileData?.nationalId || '';
-  pendingAvatarUrl = null;
-  const preview = document.getElementById('editAvatarPreview');
-  if (profileData?.avatarUrl) preview.innerHTML = `<img src="${getAvatarDisplayUrl(profileData.avatarUrl, 200)}" alt="">`;
-  else preview.textContent = (profileData?.name || 'U').charAt(0).toUpperCase();
-  document.getElementById('editProfileModal').classList.add('active');
-};
-
-window.openPasswordChange = function() {
-  closeModal('settingsModal');
-  document.getElementById('oldPassword').value = '';
-  document.getElementById('newPassword').value = '';
-  document.getElementById('confirmPassword').value = '';
-  document.getElementById('passwordModal').classList.add('active');
-};
-
-window.handleAvatarUpload = async function(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  if (!/^image\//i.test(file.type)) { showToast('صورة غير صالحة', 'error'); return; }
-  if (file.size > 10 * 1024 * 1024) { showToast('الحد 10 ميجا', 'error'); return; }
-  const preview = document.getElementById('editAvatarPreview');
-  const progress = document.getElementById('avatarProgress');
-  const reader = new FileReader();
-  reader.onload = (e) => { preview.innerHTML = `<img src="${e.target.result}" alt="">`; };
-  reader.readAsDataURL(file);
-  progress.classList.add('show');
-  try {
-    const url = await uploadAvatar(file);
-    pendingAvatarUrl = url;
-    preview.innerHTML = `<img src="${getAvatarDisplayUrl(url, 200)}" alt="">`;
-    showToast('تم الرفع. اضغط حفظ');
-  } catch (e) { showToast(e.message || 'فشل الرفع', 'error'); }
-  finally { progress.classList.remove('show'); }
-};
-
-window.saveProfile = async function() {
-  const name = document.getElementById('editNameInput').value.trim();
-  const username = document.getElementById('editUsernameInput').value.trim().replace(/^@/, '');
-  const bio = document.getElementById('editBioInput').value.trim();
-  const university = document.getElementById('editUniversityInput').value.trim();
-  const uniEmail = document.getElementById('editUniEmailInput').value.trim();
-  const phone = document.getElementById('editPhoneInput').value.trim();
-
-  if (!name) { showToast('الاسم مطلوب', 'error'); return; }
-  if (username && !/^[a-zA-Z0-9_]{3,30}$/.test(username)) { showToast('اسم المستخدم: 3-30 حرف/رقم/underscore', 'error'); return; }
-
-  const btn = document.getElementById('saveProfileBtn');
-  btn.disabled = true; btn.textContent = 'جاري الحفظ...';
-
-  try {
-    const updates = { name, username, bio, university, uniEmail, phone };
-    if (pendingAvatarUrl) updates.avatarUrl = pendingAvatarUrl;
-    const changed = await updateUserProfile(currentUser.uid, updates, 'self');
-    profileData = { ...profileData, ...updates, privacy: profileData.privacy };
-    currentUserData = { ...currentUserData, ...updates };
-    pendingAvatarUrl = null;
-    showToast(changed.length > 0 ? `تم تحديث ${changed.length} حقل` : 'لا تغييرات');
-    closeModal('editProfileModal');
-    renderAll();
-  } catch (e) { console.error(e); showToast('حدث خطأ', 'error'); }
-  finally { btn.disabled = false; btn.textContent = 'حفظ'; }
-};
-
-window.changePassword = async function() {
-  const oldPwd = document.getElementById('oldPassword').value;
-  const newPwd = document.getElementById('newPassword').value;
-  const confirmPwd = document.getElementById('confirmPassword').value;
-  if (!oldPwd || !newPwd || !confirmPwd) { showToast('املأ الحقول', 'error'); return; }
-  if (newPwd !== confirmPwd) { showToast('غير متطابقتين', 'error'); return; }
-  if (newPwd.length < 6) { showToast('6 أحرف على الأقل', 'error'); return; }
-  const btn = document.getElementById('changePassBtn');
-  btn.disabled = true; btn.textContent = 'جاري...';
-  try {
-    const cred = EmailAuthProvider.credential(currentUser.email, oldPwd);
-    await reauthenticateWithCredential(currentUser, cred);
-    await updatePassword(currentUser, newPwd);
-    showToast('تم التغيير ✓');
-    closeModal('passwordModal');
-  } catch (e) {
-    const msgs = { 'auth/wrong-password': 'كلمة المرور خطأ', 'auth/invalid-credential': 'كلمة المرور خطأ', 'auth/weak-password': 'كلمة ضعيفة' };
-    showToast(msgs[e.code] || 'حدث خطأ', 'error');
-  } finally { btn.disabled = false; btn.textContent = 'تغيير'; }
-};
-
-/* ===== History ===== */
-window.openHistory = async function() {
-  const container = document.getElementById('historyContainer');
-  container.innerHTML = '<p style="text-align:center;padding:20px;color:var(--text-muted)">جاري التحميل...</p>';
-  document.getElementById('historyModal').classList.add('active');
-  try {
-    const history = await getProfileHistory(profileUid, 100);
-    if (history.length === 0) {
-      container.innerHTML = `<div class="empty-block" style="border:none;background:transparent;padding:30px;"><i class="fas fa-history" style="font-size:40px;"></i><h3>لا يوجد سجل تعديلات</h3><p>ستظهر هنا كل تغييرات البيانات</p></div>`;
+  // أزرار الإغلاق وأي خلفية نافذة
+  document.addEventListener('click', (e) => {
+    const closer = e.target.closest('[data-close]');
+    if (closer) {
+      const ov = closer.closest('.overlay');
+      if (ov) requestClose(ov);
       return;
     }
-    container.innerHTML = history.map(h => {
-      const editedAt = h.editedAt?.toDate ? h.editedAt.toDate() : null;
-      const timeStr = editedAt ? editedAt.toLocaleString('ar-EG', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
-      const byLabel = h.editedBy === 'self' ? 'أنت' : 'الإدارة';
-      const oldVal = h.oldValue === null || h.oldValue === undefined || h.oldValue === '' ? '(فارغ)' : String(h.oldValue);
-      const newVal = h.newValue === null || h.newValue === undefined || h.newValue === '' ? '(فارغ)' : String(h.newValue);
-      const displayOld = h.field === 'avatarUrl' ? '(صورة)' : oldVal.slice(0, 80);
-      const displayNew = h.field === 'avatarUrl' ? '(صورة جديدة)' : newVal.slice(0, 80);
-      return `
-        <div class="history-item">
-          <div class="hi-field"><i class="fas fa-pen"></i> ${escapeHtml(h.fieldLabel || h.field)}</div>
-          <div class="hi-change">
-            <span class="hi-old">${escapeHtml(displayOld)}</span>
-            <i class="fas fa-arrow-left" style="margin:0 6px;color:#8899aa;font-size:10px;"></i>
-            <span class="hi-new">${escapeHtml(displayNew)}</span>
-          </div>
-          <div class="hi-time"><i class="fas fa-clock"></i> ${timeStr} · <span class="hi-by">بواسطة ${byLabel}</span></div>
-        </div>
-      `;
-    }).join('');
-  } catch (e) {
-    console.error(e);
-    container.innerHTML = `<p style="text-align:center;padding:20px;color:var(--red)">حدث خطأ في التحميل</p>`;
-  }
-};
+    const pBtn = e.target.closest('[data-privacy]');
+    if (pBtn && !pBtn.hidden) openPrivacy(pBtn.dataset.privacy);
+  });
+  $$('.overlay').forEach(ov => {
+    ov.addEventListener('click', (e) => { if (e.target === ov) requestClose(ov); });
+  });
 
-window.openList = async function(type) {
-  document.getElementById('listTitle').textContent = type === 'followers' ? 'المتابعون' : 'يتابع';
-  const container = document.getElementById('listContainer');
-  container.innerHTML = '<p style="text-align:center;padding:20px;color:var(--text-muted)">جاري التحميل...</p>';
-  document.getElementById('listModal').classList.add('active');
+  // النسخ من الحقول
+  document.addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-copy]');
+    if (!btn || btn.hidden) return;
+    const value = copyValueFor(btn.dataset.copy);
+    if (!value) { showToast('لا توجد قيمة لنسخها'); return; }
+    showToast((await copyText(value)) ? 'تم النسخ' : 'تعذّر النسخ');
+  });
+
+  // الصورة بالحجم الكامل
+  $('lbClose').addEventListener('click', () => closeLayer($('lightbox')));
+  $('lightbox').addEventListener('click', (e) => {
+    if (e.target === $('lightbox')) closeLayer($('lightbox'));
+  });
+
+  // مفتاح Escape يغلق أعلى نافذة
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const top = layers[layers.length - 1];
+    if (top) requestClose(top.el);
+  });
+
+  window.addEventListener('pagehide', cleanup);
+}
+
+/* =========================================================
+   16) تنسيق إضافي صغير للعناصر غير الموجودة في الـ CSS السابق
+   ========================================================= */
+(function injectExtraStyle() {
+  const st = document.createElement('style');
+  st.textContent = `
+    .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--pf-line-soft,#f1f4f8);color:var(--pf-text,#1f2937);font-size:13px}
+    .chip i{color:var(--pf-gold,#c9a227)}
+    .device-txt{gap:2px}
+    .device-txt strong{font-size:14px}
+  `;
+  document.head.appendChild(st);
+})();
+
+/* =========================================================
+   17) بدء الصفحة
+   ========================================================= */
+bindEvents();
+
+onAuth(async (user, userData) => {
+  if (!user) { goTo('index.html'); return; }
+  if (S.booted) return;
+  S.booted = true;
+
+  S.user = user;
+  S.profileUid = new URLSearchParams(location.search).get('uid') || user.uid;
+  S.isMine = S.profileUid === user.uid;
+
   try {
-    const field = type === 'followers' ? 'followedUid' : 'followerUid';
-    const otherField = type === 'followers' ? 'followerUid' : 'followedUid';
-    const q = query(collection(db, 'follows'), where(field, '==', profileUid), limit(50));
-    const snap = await getDocs(q);
-    const uids = snap.docs.map(d => d.data()[otherField]);
-    if (uids.length === 0) { container.innerHTML = `<p style="text-align:center;padding:20px;color:var(--text-muted)">لا يوجد</p>`; return; }
-    const users = [];
-    for (const uid of uids) {
-      try { const s = await getDoc(doc(db, 'users', uid)); if (s.exists()) users.push({ id: uid, ...s.data() }); } catch (e) {}
+    if (S.isMine) {
+      S.data = userData || await getUserData(user.uid);
+      S.currentFp = await safe(() => getDeviceFingerprint(), '');
+      S.pending = !!(await safe(() => checkPendingVerification(user.uid), null));
+    } else {
+      S.data = await getUserData(S.profileUid);
+      if (S.data) {
+        S.following = !!(await safe(() => checkIfFollowing(user.uid, S.profileUid), false));
+      }
     }
-    container.innerHTML = users.map(u => {
-      const av = u.avatarUrl ? `<img src="${getAvatarDisplayUrl(u.avatarUrl, 80)}" alt="">` : (u.name || 'U').charAt(0).toUpperCase();
-      return `<div class="user-row" onclick="window.location.href='profile.html?uid=${u.id}'"><div class="u-av">${av}</div><div class="u-info"><div class="u-name">${escapeHtml(u.name || '')}</div><div class="u-username">${u.username ? '@' + escapeHtml(u.username) : ''}</div></div></div>`;
-    }).join('');
-  } catch (e) { container.innerHTML = `<p style="text-align:center;padding:20px;color:var(--red)">حدث خطأ</p>`; }
-};
-
-/* ===== Verification ===== */
-window.openVerification = function() {
-  const role = profileData?.role || 'student';
-  if (role === 'ta' || role === 'doctor') {
-    const roleLabel = role === 'ta' ? 'معيد' : 'دكتور';
-    document.getElementById('verificationRoleContent').innerHTML = `
-      <div style="background:linear-gradient(135deg,#e7f5ff,#f0f9ff);border:1px solid #b6e0fe;border-radius:14px;padding:16px;margin-bottom:16px;display:flex;gap:12px;align-items:flex-start;">
-        <div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#10b981,#059669);color:white;font-size:20px;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="fas fa-gift"></i></div>
-        <div><h4 style="margin:0 0 6px;color:#065f46;font-size:14px;font-weight:800;">توثيق مجاني</h4>
-        <p style="margin:0;font-size:12.5px;color:#047857;line-height:1.7;">بصفتك <strong>${roleLabel}</strong>، التوثيق <strong>مجاني ودائم</strong>. سيتم مراجعة طلبك من الإدارة.</p></div>
-      </div>
-      <div class="modal-actions">
-        <button class="btn-cancel" onclick="closeModal('verificationRoleModal')">إلغاء</button>
-        <button class="btn-save" id="freeVerifBtn" onclick="submitFreeVerification()">إرسال</button>
-      </div>`;
-    document.getElementById('verificationRoleModal').classList.add('active');
-  } else {
-    renderCarousel();
-    document.getElementById('verificationPlansModal').classList.add('active');
+  } catch (err) {
+    console.error(err);
+    showToast('تعذّر تحميل الملف الشخصي');
+    return;
   }
-};
 
-function renderCarousel() {
-  const carousel = document.getElementById('planCarousel');
-  carousel.innerHTML = VERIFICATION_PLANS.map((p, i) => `
-    <div class="plan-card-carousel" data-plan="${p.id}" data-index="${i}" onclick="selectPlanCarousel(${i})">
-      <div class="plan-check"><i class="fas fa-check"></i></div>
-      ${p.popular ? `<div class="plan-popular">الأكثر شعبية</div>` : ''}
-      <div style="font-size:15px;font-weight:800;color:var(--navy);margin-bottom:10px;">${p.name}</div>
-      <div style="font-size:34px;font-weight:800;color:#1da1f2;line-height:1;">${p.price}<small style="font-size:14px;color:var(--text-muted);font-weight:600;"> ج</small></div>
-      <div style="font-size:12px;color:var(--text-muted);margin-top:10px;">${p.perMonth} ج/شهر</div>
-      ${p.save ? `<div style="font-size:11px;color:var(--green);font-weight:800;margin-top:8px;background:#e8f5e9;padding:4px 10px;border-radius:12px;display:inline-block;">${p.save}</div>` : ''}
-    </div>
-  `).join('');
-  document.getElementById('carouselDots').innerHTML = VERIFICATION_PLANS.map((_, i) =>
-    `<span class="dot ${i === 0 ? 'active' : ''}" data-index="${i}" onclick="scrollToPlan(${i})"></span>`
-  ).join('');
-  selectedPlan = null;
-  updateSelectedInfo();
-  document.getElementById('selectPlanBtn').disabled = true;
-  setTimeout(() => scrollToPlan(0), 100);
-  if (!carouselInitialized) {
-    carousel.addEventListener('scroll', debounce(updateCarouselSelection, 100));
-    setupDragScroll(carousel);
-    carouselInitialized = true;
+  if (!S.data) {
+    showToast('المستخدم غير موجود');
+    setTimeout(() => goTo('app.html'), 1200);
+    return;
   }
-}
 
-function updateSelectedInfo() {
-  const el = document.getElementById('planSelectedInfo');
-  if (!el) return;
-  if (!selectedPlan) { el.innerHTML = `<i class="fas fa-hand-pointer" style="color:var(--text-muted);"></i> اسحب لتختار خطتك`; return; }
-  el.innerHTML = `اخترت: <strong>${selectedPlan.name}</strong> بمبلغ <span class="price-tag">${selectedPlan.price} ج</span>`;
-}
-
-window.scrollToPlan = function(index) {
-  const carousel = document.getElementById('planCarousel');
-  const cards = carousel.querySelectorAll('.plan-card-carousel');
-  if (!cards[index]) return;
-  const card = cards[index];
-  const target = card.offsetLeft - (carousel.clientWidth - card.offsetWidth) / 2;
-  carousel.scrollTo({ left: target, behavior: 'smooth' });
-  setTimeout(updateCarouselSelection, 350);
-};
-
-function updateCarouselSelection() {
-  const carousel = document.getElementById('planCarousel');
-  const cards = carousel.querySelectorAll('.plan-card-carousel');
-  if (cards.length === 0) return;
-  const center = carousel.scrollLeft + carousel.clientWidth / 2;
-  let closestIndex = 0, minDist = Infinity;
-  cards.forEach((card, i) => {
-    const cardCenter = card.offsetLeft + card.offsetWidth / 2;
-    const dist = Math.abs(center - cardCenter);
-    if (dist < minDist) { minDist = dist; closestIndex = i; }
-  });
-  cards.forEach((c, i) => c.classList.toggle('selected', i === closestIndex));
-  document.querySelectorAll('#carouselDots .dot').forEach((d, i) => d.classList.toggle('active', i === closestIndex));
-  selectedPlan = VERIFICATION_PLANS[closestIndex];
-  updateSelectedInfo();
-  document.getElementById('selectPlanBtn').disabled = false;
-}
-
-window.selectPlanCarousel = function(index) { scrollToPlan(index); };
-window.carouselPrev = function() {
-  const idx = VERIFICATION_PLANS.findIndex(p => p.id === selectedPlan?.id);
-  if (idx > 0) scrollToPlan(idx - 1);
-};
-window.carouselNext = function() {
-  const idx = VERIFICATION_PLANS.findIndex(p => p.id === selectedPlan?.id);
-  if (idx >= 0 && idx < VERIFICATION_PLANS.length - 1) scrollToPlan(idx + 1);
-};
-
-function debounce(fn, ms) {
-  let t; return function(...args) { clearTimeout(t); t = setTimeout(() => fn.apply(this, args), ms); };
-}
-
-function setupDragScroll(el) {
-  let isDown = false, startX, startScroll, moved = false;
-  el.addEventListener('mousedown', (e) => { isDown = true; moved = false; el.classList.add('dragging'); startX = e.pageX - el.offsetLeft; startScroll = el.scrollLeft; });
-  ['mouseleave', 'mouseup'].forEach(ev => el.addEventListener(ev, () => { isDown = false; el.classList.remove('dragging'); if (moved) setTimeout(updateCarouselSelection, 50); }));
-  el.addEventListener('mousemove', (e) => {
-    if (!isDown) return;
-    e.preventDefault();
-    const x = e.pageX - el.offsetLeft;
-    const walk = (x - startX) * 1.5;
-    if (Math.abs(walk) > 5) moved = true;
-    el.scrollLeft = startScroll - walk;
-  });
-}
-
-window.goToPayment = function() {
-  if (!selectedPlan) return;
-  document.getElementById('paymentAmount').value = `${selectedPlan.price} ج - ${selectedPlan.name}`;
-  document.getElementById('paymentWallet').value = '';
-  document.getElementById('paymentNotes').value = '';
-  const plansModal = document.getElementById('verificationPlansModal');
-  plansModal.style.transition = 'opacity 0.2s';
-  plansModal.style.opacity = '0';
-  setTimeout(() => {
-    plansModal.classList.remove('active');
-    plansModal.style.opacity = '1';
-    document.getElementById('verificationPaymentModal').classList.add('active');
-  }, 200);
-};
-
-window.submitFreeVerification = async function() {
-  const btn = document.getElementById('freeVerifBtn');
-  btn.disabled = true; btn.textContent = 'جاري...';
-  try {
-    await requestVerification(currentUser.uid, profileData.name, profileData.role, 'free', 'free', 0, 0, '');
-    hasPendingVerification = true;
-    showToast('تم الإرسال ✓');
-    closeModal('verificationRoleModal');
-    renderVerifyPill();
-  } catch (e) { showToast(e.message || 'حدث خطأ', 'error'); }
-  finally { btn.disabled = false; btn.textContent = 'إرسال'; }
-};
-
-window.submitVerificationRequest = async function() {
-  if (!selectedPlan) return;
-  const wallet = document.getElementById('paymentWallet').value.trim();
-  const notes = document.getElementById('paymentNotes').value.trim();
-  if (!wallet) { showToast('أدخل رقم المحفظة', 'error'); return; }
-  const btn = document.getElementById('sendVerifBtn');
-  btn.disabled = true; btn.textContent = 'جاري...';
-  try {
-    await requestVerification(currentUser.uid, profileData.name, 'student', 'paid', selectedPlan.name, selectedPlan.price, selectedPlan.days, `رقم المحفظة: ${wallet}${notes ? ' — ' + notes : ''}`);
-    hasPendingVerification = true;
-    showToast('تم الإرسال ✓');
-    closeModal('verificationPaymentModal');
-    selectedPlan = null;
-    renderVerifyPill();
-  } catch (e) { showToast(e.message || 'حدث خطأ', 'error'); }
-  finally { btn.disabled = false; btn.textContent = 'إرسال'; }
-};
-
-window.doLogout = async function() {
-  if (confirm('تسجيل الخروج؟')) {
-    if (subsUnsub) subsUnsub();
-    if (devicesUnsub) devicesUnsub();
-    await signOutUser();
-    goTo('index.html');
-  }
-};
+  render();
+  switchTab('info');
+});
 </script>
 </body>
 </html>
