@@ -100,6 +100,7 @@
   <div class="cs-root" id="csRoot" dir="rtl"></div>
 
   <script type="module">
+    import { ChatNav } from './js/chat-nav.js';
     /* ==========================================================
        الإعدادات
        ========================================================== */
@@ -233,7 +234,7 @@
       await ChatSound.init({
         onOpen: (chatId) => ChatCore.openChat(chatId)
       });
-
+      ChatNav.start();
       // 4) النواة (تبدأ الاتصال بـ Firestore وتطلق حدث ready)
       await ChatCore.init({ db, auth });
     }
