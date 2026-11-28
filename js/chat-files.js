@@ -1,7 +1,9 @@
 // ============================================================
-// ClearNote · js/chat-files.js
-// نسخ الصور والملفات، وتنزيلها، ومعاينتها داخل الشات.
-// وحدة مستقلة تحقن أنماطها بنفسها، ولا تحتاج CSS خارجياً.
+// ClearNote · js/chat-files.js — الجزء 1/2
+// معاينة المرفقات وتنزيلها ونسخها داخل الشات.
+// - لا يُضاف أي عنصر داخل فقاعة الرسالة (لا تغيير في الأبعاد أو التخطيط).
+// - شريط إجراءات عائم صغير يظهر فوق المرفق عند تمرير الفأرة فقط.
+// - أنماط CSS محقونة ذاتياً، ولا تحتاج ملفات خارجية.
 // ============================================================
 
 const ICONS = {
@@ -13,56 +15,137 @@ const ICONS = {
   plus: 'M12 5v14M5 12h14',
   minus: 'M5 12h14',
   reset: 'M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4',
+  rotate: 'M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4',
+  fit: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
+  prev: 'M15 6l-6 6 6 6',
+  next: 'M9 6l6 6-6 6',
+  wrap: 'M4 7h16M4 12h12a3 3 0 0 1 0 6h-4m0 0 2-2m-2 2 2 2M4 17h5',
+  code: 'M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14',
+  page: 'M7 3h7l5 5v13H7zM14 3v5h5',
 };
 
-const TYPE_RULES = [
-  { re: /^pdf$/, label: 'مستند PDF', short: 'PDF', tone: 'red' },
-  { re: /^(docx?|odt|rtf)$/, label: 'مستند Word', short: 'DOC', tone: 'blue' },
-  { re: /^(xlsx?|ods|csv)$/, label: 'جدول Excel', short: 'XLS', tone: 'green' },
-  { re: /^(pptx?|odp)$/, label: 'عرض PowerPoint', short: 'PPT', tone: 'orange' },
-  { re: /^(zip|rar|7z|tar|gz)$/, label: 'ملف مضغوط', short: 'ZIP', tone: 'gray' },
-  { re: /^(txt|md|log)$/, label: 'ملف نصي', short: 'TXT', tone: 'slate' },
-  { re: /^(js|mjs|ts|py|java|c|cpp|h|cs|html|css|json|xml|php|sql)$/, label: 'ملف برمجي', short: 'CODE', tone: 'purple' },
-];
-const OFFICE_RE = /^(docx?|pptx?|xlsx?|odt|odp|ods|rtf)$/;
-const TEXT_RE = /^(txt|md|log|csv|json|js|mjs|ts|py|java|c|cpp|h|cs|html|css|xml|php|sql)$/;
-const TEXT_MAX_BYTES = 1.5 * 1024 * 1024;
-const TEXT_MAX_CHARS = 300000;
+// تصنيف الامتدادات: كل فئة لها وصف ولون ولائحة امتدادات
+const CAT = {
+  image: { label: 'صورة', tone: 'teal', exts: 'jpg jpeg jfif png apng gif webp bmp svg avif ico heic heif' },
+  video: { label: 'فيديو', tone: 'pink', exts: 'mp4 webm ogv m4v mov 3gp mkv avi' },
+  audio: { label: 'مقطع صوتي', tone: 'teal', exts: 'mp3 wav ogg oga m4a aac flac opus weba amr' },
+  pdf: { label: 'مستند PDF', tone: 'red', exts: 'pdf' },
+  word: { label: 'مستند Word', tone: 'blue', exts: 'doc docx odt rtf' },
+  sheet: { label: 'جدول Excel', tone: 'green', exts: 'xls xlsx ods' },
+  slides: { label: 'عرض PowerPoint', tone: 'orange', exts: 'ppt pptx odp' },
+  csv: { label: 'جدول بيانات', tone: 'green', exts: 'csv tsv' },
+  html: { label: 'صفحة ويب', tone: 'indigo', exts: 'html htm xhtml' },
+  code: { label: 'ملف برمجي', tone: 'purple', exts: 'js mjs cjs jsx ts tsx py java kt kts c h cpp cc cxx hpp cs go rs rb php swift dart r lua pl sh bash ps1 bat cmd vb scala sql vue svelte asm' },
+  style: { label: 'ملف تنسيق', tone: 'purple', exts: 'css scss sass less' },
+  data: { label: 'ملف بيانات', tone: 'slate', exts: 'json jsonc geojson xml yaml yml toml ipynb' },
+  text: { label: 'ملف نصي', tone: 'slate', exts: 'txt md markdown log rst tex bib srt vtt ini cfg conf env properties' },
+  archive: { label: 'ملف مضغوط', tone: 'gray', exts: 'zip rar 7z tar gz tgz bz2 xz' },
+  ebook: { label: 'كتاب إلكتروني', tone: 'orange', exts: 'epub' },
+  font: { label: 'خط', tone: 'gray', exts: 'ttf otf woff woff2' },
+  app: { label: 'ملف تنفيذي', tone: 'gray', exts: 'exe msi apk dmg deb' },
+};
+const EXT_MAP = new Map();
+for (const [cat, def] of Object.entries(CAT)) {
+  for (const ext of def.exts.split(' ')) EXT_MAP.set(ext, cat);
+}
+
+// طريقة المعاينة لكل فئة
+const MODE_OF_CAT = {
+  image: 'image', video: 'video', audio: 'audio', pdf: 'pdf',
+  word: 'office', sheet: 'office', slides: 'office',
+  csv: 'table', html: 'html',
+  code: 'text', style: 'text', data: 'text', text: 'text',
+};
+
+const TEXT_MAX_BYTES = 2 * 1024 * 1024;   // أقصى حجم للمعاينة كنص
+const TEXT_MAX_CHARS = 400000;
+const TABLE_MAX_ROWS = 2000;
+const TABLE_MAX_COLS = 80;
 const AVATAR_SEL = '[class*="avatar"]';
+const TARGET_SEL = 'img, a[href], video, audio, iframe';
+const OFFICE_VIEWERS = {
+  ms: (u) => `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(u)}`,
+  google: (u) => `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(u)}`,
+};
 
 const CSS = `
-.cf-bar{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.cf-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:30px;padding:4px 11px;border-radius:999px;border:1px solid rgba(127,127,127,.35);background:transparent;color:inherit;font:inherit;font-size:12px;line-height:1;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:background .15s ease}
+.cf-dock{position:fixed;z-index:9000;display:flex;gap:2px;padding:3px;margin:0;border-radius:10px;background:rgba(17,24,39,.86);box-shadow:0 4px 14px rgba(0,0,0,.28);opacity:0;transform:translateY(-3px);transition:opacity .14s ease,transform .14s ease;pointer-events:none;direction:ltr}
+.cf-dock.cf-show{opacity:1;transform:none;pointer-events:auto}
+.cf-dock button{display:grid;place-items:center;width:28px;height:28px;padding:0;margin:0;border:0;border-radius:7px;background:transparent;color:#fff;cursor:pointer}
+.cf-dock button:hover{background:rgba(255,255,255,.18)}
+.cf-dock button:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.cf-dock button:disabled{opacity:.5;cursor:progress}
+.cf-dock svg{width:16px;height:16px}
+html.cs-sel-on .cf-dock{display:none}
+.cf-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:6px 14px;border-radius:999px;border:1px solid rgba(127,127,127,.35);background:transparent;color:inherit;font:inherit;font-size:13px;line-height:1;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:background .15s ease}
 .cf-btn:hover{background:rgba(127,127,127,.14)}
-.cf-btn:focus-visible{outline:2px solid var(--cs-accent,#2f7cf6);outline-offset:2px}
+.cf-btn:focus-visible{outline:2px solid #2f7cf6;outline-offset:2px}
 .cf-btn:disabled{opacity:.6;cursor:progress}
 .cf-btn svg{width:15px;height:15px;flex:0 0 auto}
-.cf-btn.cf-icon{width:38px;height:38px;min-height:0;padding:0;border-radius:12px}
-.cf-btn.cf-icon svg{width:18px;height:18px}
-.cf-viewer{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;background:rgba(7,10,18,.94);color:#fff;animation:cf-in .18s ease both}
+.cf-busy{opacity:.6;cursor:progress}
+.cf-viewer{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;background:rgba(7,10,18,.96);color:#fff;animation:cf-in .18s ease both}
+.cf-viewer [hidden]{display:none!important}
 .cf-viewer .cf-btn{color:#fff;border-color:rgba(255,255,255,.28)}
 .cf-viewer .cf-btn:hover{background:rgba(255,255,255,.14)}
-.cf-top{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px}
+.cf-top{display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px;border-bottom:1px solid rgba(255,255,255,.08)}
 .cf-title{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .cf-title b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cf-title small{font-size:12px;opacity:.7}
-.cf-stage{flex:1;min-height:0;display:flex;overflow:auto;padding:12px}
-.cf-stage>*{margin:auto}
-.cf-stage.cf-doc{padding:0}
-.cf-stage.cf-doc>iframe{width:100%;height:100%;border:0;background:#fff}
-.cf-stage img{display:block;max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;user-select:none;-webkit-user-drag:none;transition:width .15s ease}
-.cf-media{display:block;max-width:100%;max-height:100%;border-radius:10px;background:#000}
-.cf-zoom{display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 12px calc(12px + env(safe-area-inset-bottom,0px))}
-.cf-zoom-lbl{min-width:54px;text-align:center;font-size:13px}
-.cf-note{padding:0 14px calc(10px + env(safe-area-inset-bottom,0px));opacity:.75;font-size:12px;text-align:center}
-.cf-card{display:flex;flex-direction:column;align-items:center;gap:10px;width:min(380px,92vw);padding:22px;border-radius:18px;text-align:center;background:var(--cs-surface,#fff);color:var(--cs-text,#1d2433)}
+.cf-title small{font-size:12px;opacity:.7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cf-tools{display:flex;align-items:center;gap:2px;flex:0 0 auto}
+.cf-ib{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:10px;background:transparent;color:#fff;cursor:pointer;flex:0 0 auto;-webkit-tap-highlight-color:transparent}
+.cf-ib:hover{background:rgba(255,255,255,.12)}
+.cf-ib:focus-visible{outline:2px solid #8ab4ff;outline-offset:1px}
+.cf-ib[aria-pressed="true"]{background:rgba(255,255,255,.22)}
+.cf-ib:disabled{opacity:.35;cursor:default;background:transparent}
+.cf-ib svg{width:18px;height:18px}
+.cf-stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.cf-stage.cf-scroll{overflow:auto;padding:12px}
+.cf-stage.cf-doc{display:block}
+.cf-img-wrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none;cursor:zoom-in}
+.cf-img-wrap.cf-can-pan{cursor:grab}
+.cf-img-wrap.cf-dragging{cursor:grabbing}
+.cf-img{max-width:92%;max-height:92%;object-fit:contain;border-radius:6px;transform-origin:center center;transition:transform .12s ease;user-select:none;-webkit-user-drag:none;will-change:transform}
+.cf-img.cf-still{transition:none}
+.cf-media{max-width:100%;max-height:100%;border-radius:10px;background:#000}
+.cf-doc-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.cf-card{display:flex;flex-direction:column;align-items:center;gap:10px;width:min(420px,92vw);padding:22px;border-radius:18px;text-align:center;background:var(--cs-surface,#fff);color:var(--cs-text,#1d2433)}
 .cf-card small{opacity:.7}
 .cf-card audio{width:100%}
-.cf-card .cf-btn{color:var(--cs-text,#1d2433);border-color:rgba(0,0,0,.16)}
-.cf-card .cf-btn:hover{background:rgba(0,0,0,.06)}
+.cf-viewer .cf-card .cf-btn{color:var(--cs-text,#1d2433);border-color:rgba(0,0,0,.16)}
+.cf-viewer .cf-card .cf-btn:hover{background:rgba(0,0,0,.06)}
 .cf-hint{margin:0;font-size:13px;line-height:1.7;opacity:.85}
 .cf-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-.cf-badge{width:68px;height:68px;border-radius:18px;display:grid;place-items:center;color:#fff;font-size:14px;font-weight:700;letter-spacing:.4px}
+.cf-badge{width:68px;height:68px;border-radius:18px;display:grid;place-items:center;color:#fff;font-size:14px;font-weight:700;letter-spacing:.4px;direction:ltr}
+.cf-bottom{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid rgba(255,255,255,.08)}
+.cf-bottom:empty{display:none}
+.cf-zoom-lbl{min-width:58px;text-align:center;font-size:13px;font-variant-numeric:tabular-nums}
+.cf-note{padding:6px 14px;font-size:12px;opacity:.75;text-align:center}
+.cf-seg{display:inline-flex;padding:3px;border-radius:10px;background:rgba(255,255,255,.1)}
+.cf-seg button{padding:6px 12px;border:0;border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer}
+.cf-seg button[aria-selected="true"]{background:#fff;color:#152741}
+.cf-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;cursor:pointer}
+.cf-nav:hover{background:rgba(0,0,0,.72)}
+.cf-nav svg{width:22px;height:22px}
+.cf-nav.cf-prev{right:10px}
+.cf-nav.cf-next{left:10px}
+.cf-code{position:absolute;inset:0;display:flex;overflow:auto;background:#0d1321;color:#dbe4f0;direction:ltr;text-align:left;font:13px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;tab-size:4}
+.cf-gut{margin:0;padding:12px 10px 12px 14px;color:#4f5d78;background:#0a0f1b;text-align:right;user-select:none;position:sticky;left:0;z-index:1;border-right:1px solid #1b2538;font:inherit;flex:0 0 auto}
+.cf-src{margin:0;padding:12px 18px 24px 12px;font:inherit;white-space:pre;flex:1 1 auto;min-width:0}
+.cf-code.cf-wrap .cf-gut{display:none}
+.cf-code.cf-wrap .cf-src{white-space:pre-wrap;word-break:break-word}
+.tk-c{color:#6a9955;font-style:italic}
+.tk-s{color:#ce9178}
+.tk-n{color:#b5cea8}
+.tk-k{color:#c792ea}
+.tk-t{color:#7fdbca}
+.tk-a{color:#82aaff}
+.cf-table-wrap{position:absolute;inset:0;overflow:auto;background:#fff;color:#1d2433;direction:ltr;text-align:left}
+.cf-table{border-collapse:separate;border-spacing:0;font:13px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.cf-table th,.cf-table td{padding:6px 10px;border-bottom:1px solid #e6eaf1;border-inline-end:1px solid #eef1f6;white-space:nowrap;max-width:320px;overflow:hidden;text-overflow:ellipsis;unicode-bidi:plaintext;background:#fff}
+.cf-table th{position:sticky;top:0;background:#f3f6fb;font-weight:700;z-index:1}
+.cf-table .cf-rn{position:sticky;left:0;background:#f8fafc;color:#7b8699;text-align:center;min-width:44px;z-index:1}
+.cf-table th.cf-rn{z-index:2}
+.cf-meta-bar{position:sticky;bottom:0;padding:6px 10px;font:12px system-ui,sans-serif;background:#f3f6fb;color:#4a5568;border-top:1px solid #e6eaf1}
 .cf-t-red{background:#e5484d}
 .cf-t-blue{background:#2f6fe4}
 .cf-t-green{background:#1f9d55}
@@ -72,18 +155,24 @@ const CSS = `
 .cf-t-purple{background:#7c4dd6}
 .cf-t-teal{background:#0f9488}
 .cf-t-pink{background:#d6457a}
-.cf-text{margin:auto;width:min(960px,96vw);max-height:100%;overflow:auto;padding:14px;border-radius:12px;background:#fff;color:#1d2433;direction:ltr;text-align:left;white-space:pre-wrap;word-break:break-word;font:13px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace}
+.cf-t-indigo{background:#4f46e5}
 #cf-toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,16px);opacity:0;pointer-events:none;background:#1d2433;color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;max-width:90vw;z-index:10001;transition:opacity .25s ease,transform .25s ease;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 #cf-toast.cf-show{opacity:1;transform:translate(-50%,0)}
 #cf-toast[data-tone="success"]{background:#1f7a4a}
 #cf-toast[data-tone="danger"]{background:#b42318}
-html.cs-sel-on .cf-bar{display:none}
 @keyframes cf-in{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.cf-viewer,.cf-stage img{animation:none;transition:none}#cf-toast{transition:none}}
+@media (max-width:640px){.cf-title small{display:none}.cf-ib{width:34px;height:34px}}
+@media (prefers-reduced-motion:reduce){.cf-viewer,.cf-img{animation:none;transition:none}#cf-toast{transition:none}}
 `;
 
-let current = null;   // العارض المفتوح حالياً
+let current = null;      // العارض المفتوح حالياً
 let toastTimer = 0;
+const rows = new Set();  // صفوف الرسائل المرتبطة بالوحدة (للتنقل بين المرفقات)
+let dock = null;         // الشريط العائم فوق المرفق
+let dockRow = null;      // صف الرسالة الحالي للشريط
+let dockTarget = null;   // عنصر المرفق الحالي للشريط
+let dockHideTimer = 0;
+let rafId = 0;
 
 // ---------- أدوات صغيرة ----------
 function el(tag, cls = '', text = '') {
@@ -92,11 +181,17 @@ function el(tag, cls = '', text = '') {
   if (text) node.textContent = text;
   return node;
 }
-
 function svg(name, size = 16) {
-  return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[name]}"/></svg>`;
+  const d = ICONS[name] || '';
+  return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 }
-
+function escHtml(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
 function ensureStyle() {
   if (document.getElementById('cf-style')) return;
   const style = el('style');
@@ -104,27 +199,60 @@ function ensureStyle() {
   style.textContent = CSS;
   document.head.append(style);
 }
-
+// زر أيقونة في العارض
+function ib(icon, label, onClick, extraClass = '') {
+  const b = el('button', `cf-ib ${extraClass}`.trim());
+  b.type = 'button';
+  b.title = label;
+  b.setAttribute('aria-label', label);
+  b.innerHTML = svg(icon, 18);
+  b.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    onClick(b);
+  });
+  return b;
+}
+// زر نصي (للبطاقات)
+function tbtn(icon, label, onClick) {
+  const b = el('button', 'cf-btn');
+  b.type = 'button';
+  b.setAttribute('aria-label', label);
+  b.innerHTML = svg(icon, 15);
+  b.append(el('span', 'cf-lbl', label));
+  b.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    onClick(b);
+  });
+  return b;
+}
 function extOf(name = '') {
   const m = /\.([a-z0-9]+)$/i.exec(String(name));
   return m ? m[1].toLowerCase() : '';
 }
-
+function catOf(att) {
+  const ext = extOf(att?.name);
+  if (EXT_MAP.has(ext)) return EXT_MAP.get(ext);
+  if (att?.kind && CAT[att.kind]) return att.kind;
+  if (String(att?.mime || '').startsWith('text/')) return 'text';
+  return 'file';
+}
 function typeOf(att) {
-  const ext = extOf(att.name);
-  const rule = TYPE_RULES.find((r) => r.re.test(ext));
-  if (rule) return rule;
-  if (att.kind === 'image') return { label: 'صورة', short: 'IMG', tone: 'teal' };
-  if (att.kind === 'video') return { label: 'فيديو', short: 'VID', tone: 'pink' };
-  if (att.kind === 'audio') return { label: 'مقطع صوتي', short: 'AUD', tone: 'teal' };
-  if (att.kind === 'pdf') return TYPE_RULES[0];
+  const cat = catOf(att);
+  const ext = extOf(att?.name);
+  const def = CAT[cat];
   return {
-    label: ext ? `ملف ${ext.toUpperCase()}` : 'ملف',
-    short: (ext || 'FILE').slice(0, 4).toUpperCase(),
-    tone: 'gray',
+    cat,
+    label: def ? def.label : (ext ? `ملف ${ext.toUpperCase()}` : 'ملف'),
+    short: (ext || cat).slice(0, 4).toUpperCase(),
+    tone: def ? def.tone : 'gray',
+    ext,
   };
 }
-
+function modeOf(att) {
+  return MODE_OF_CAT[catOf(att)] || 'card';
+}
 function fmtSize(bytes) {
   const n = Number(bytes) || 0;
   if (n <= 0) return '';
@@ -132,22 +260,18 @@ function fmtSize(bytes) {
   if (n < 1048576) return `${(n / 1024).toFixed(1)} كيلوبايت`;
   return `${(n / 1048576).toFixed(1)} ميجابايت`;
 }
-
 function safeName(name) {
   const clean = String(name || 'file').replace(/[\\/:*?"<>|\x00-\x1f]/g, '_').trim();
   return clean.slice(0, 120) || 'file';
 }
-
 function attOf(message) {
   const a = message?.attachment;
   return a && typeof a.url === 'string' && a.url ? a : null;
 }
-
 function sameUrl(a, b) {
   const norm = (u) => String(u || '').replace(/^http:\/\//i, 'https://');
   return !!a && !!b && norm(a) === norm(b);
 }
-
 function toast(text, tone = 'info') {
   let box = document.getElementById('cf-toast');
   if (!box) {
@@ -163,29 +287,24 @@ function toast(text, tone = 'info') {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => box.classList.remove('cf-show'), 2600);
 }
-
-function btn(icon, label, onClick, iconOnly = false) {
-  const b = el('button', `cf-btn${iconOnly ? ' cf-icon' : ''}`);
-  b.type = 'button';
-  b.title = label;
-  b.setAttribute('aria-label', label);
-  b.innerHTML = svg(icon);
-  if (!iconOnly) b.append(el('span', 'cf-lbl', label));
-  b.addEventListener('click', (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    onClick(b);
-  });
-  return b;
-}
-
 function setBusy(b, busy, text = '') {
   if (!b) return;
   b.disabled = busy;
-  const s = b.querySelector('.cf-lbl');
-  if (!s) return;
-  if (!s.dataset.base) s.dataset.base = s.textContent;
-  s.textContent = busy ? (text || '…') : s.dataset.base;
+  b.classList.toggle('cf-busy', busy);
+  const label = b.querySelector('.cf-lbl');
+  if (label) {
+    if (!label.dataset.base) label.dataset.base = label.textContent;
+    label.textContent = busy ? (text || '…') : label.dataset.base;
+    return;
+  }
+  // أزرار الأيقونات: نعرض نسبة التقدم في التلميح
+  if (busy) {
+    if (!b.dataset.base) b.dataset.base = b.title;
+    b.title = text || '…';
+  } else if (b.dataset.base) {
+    b.title = b.dataset.base;
+    delete b.dataset.base;
+  }
 }
 
 // ---------- الحافظة ----------
@@ -208,7 +327,6 @@ async function copyText(text) {
     return false;
   }
 }
-
 async function toPng(blob) {
   if (blob.type === 'image/png') return blob;
   const bmp = await createImageBitmap(blob);
@@ -221,7 +339,6 @@ async function toPng(blob) {
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('png'))), 'image/png')
   );
 }
-
 async function copyImageBlob(url) {
   try {
     if (!navigator.clipboard?.write || !window.ClipboardItem) return false;
@@ -233,22 +350,23 @@ async function copyImageBlob(url) {
     return false;
   }
 }
-
 async function copyLink(att) {
   const ok = await copyText(att?.url || '');
   toast(ok ? 'تم نسخ الرابط' : 'تعذّر النسخ على هذا المتصفح', ok ? 'success' : 'danger');
 }
-
-// نسخ المرفق: الصورة تُنسخ كصورة، وغيرها يُنسخ رابطه
+// الصورة تُنسخ كصورة، وغيرها يُنسخ رابطه
 async function copyAttachment(att) {
   if (!att?.url) return;
-  if (att.kind !== 'image') return copyLink(att);
+  if (catOf(att) !== 'image') return copyLink(att);
   if (await copyImageBlob(att.url)) return toast('تم نسخ الصورة إلى الحافظة', 'success');
   const ok = await copyText(att.url);
   toast(
     ok ? 'لم يسمح المتصفح بنسخ الصورة، تم نسخ رابطها' : 'تعذّر النسخ على هذا المتصفح',
     ok ? 'info' : 'danger'
   );
+}
+function openExternal(att) {
+  if (att?.url) window.open(att.url, '_blank', 'noopener');
 }
 
 // ---------- التنزيل ----------
@@ -269,7 +387,6 @@ async function fetchBlob(url, onProgress) {
   }
   return new Blob(parts, { type: res.headers.get('content-type') || 'application/octet-stream' });
 }
-
 function saveUrl(href, name) {
   const a = el('a');
   a.href = href;
@@ -279,13 +396,11 @@ function saveUrl(href, name) {
   a.click();
   a.remove();
 }
-
 function saveBlob(blob, name) {
   const url = URL.createObjectURL(blob);
   saveUrl(url, name);
   setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
-
 async function download(att, btnEl = null) {
   if (!att?.url) return;
   const name = safeName(att.name);
@@ -296,13 +411,16 @@ async function download(att, btnEl = null) {
     toast(`تم تنزيل: ${name}`, 'success');
   } catch {
     // احتياط: Cloudinary يجبر التنزيل بهذا المعامل دون فتح الملف في الصفحة
-    saveUrl(att.url.replace('/upload/', '/upload/fl_attachment/'), name);
+    if (att.url.includes('/upload/')) {
+      saveUrl(att.url.replace('/upload/', '/upload/fl_attachment/'), name);
+    } else {
+      openExternal(att);
+    }
     toast('بدأ التنزيل', 'info');
   } finally {
     setBusy(btnEl, false);
   }
 }
-
 async function downloadMany(messages = []) {
   const list = messages.map(attOf).filter(Boolean);
   for (const att of list) {
@@ -312,243 +430,669 @@ async function downloadMany(messages = []) {
   return list.length;
 }
 
-// ---------- العارض ----------
-function closeViewer() {
-  if (!current) return;
-  document.removeEventListener('keydown', current.onKey, true);
-  current.root.remove();
-  current = null;
-}
-
-function fileCard(att) {
-  const type = typeOf(att);
-  const card = el('div', 'cf-card');
-  const actions = el('div', 'cf-actions');
-  actions.append(
-    btn('download', 'تنزيل', (b) => download(att, b)),
-    btn('copy', 'نسخ الرابط', () => copyLink(att)),
-  );
-  card.append(
-    el('div', `cf-badge cf-t-${type.tone}`, type.short),
-    el('b', '', att.name || 'ملف'),
-    el('small', '', [type.label, fmtSize(att.size)].filter(Boolean).join(' · ')),
-    el('p', 'cf-hint', 'لا تتوفر معاينة مباشرة لهذا النوع. يمكنك تنزيله أو نسخ رابطه.'),
-    actions,
-  );
-  return card;
-}
-
-function openViewer(message) {
-  const att = attOf(message);
-  if (!att) return;
+// ---------- الشريط العائم فوق المرفق (لا يدخل في الرسالة أبداً) ----------
+function ensureDock() {
   ensureStyle();
-  closeViewer();
-
-  const type = typeOf(att);
-  const name = att.name || 'ملف';
-  const ext = extOf(name);
-  const isImage = att.kind === 'image';
-  const isVideo = att.kind === 'video';
-  const isAudio = att.kind === 'audio';
-  const isPdf = att.kind === 'pdf' || ext === 'pdf' || att.mime === 'application/pdf';
-  const isOffice = !isPdf && OFFICE_RE.test(ext);
-  const isText = !isImage && !isVideo && !isAudio && !isPdf && !isOffice
-    && TEXT_RE.test(ext) && (Number(att.size) || 0) <= TEXT_MAX_BYTES;
-
-  const root = el('div', 'cf-viewer');
-  root.setAttribute('role', 'dialog');
-  root.setAttribute('aria-modal', 'true');
-  root.setAttribute('aria-label', name);
-
-  // دوال التكبير (للصور فقط)
-  let zoomSet = null;
-  let zoomNow = () => 1;
-
-  const onKey = (e) => {
-    if (e.key === 'Escape') { e.preventDefault(); closeViewer(); return; }
-    if (!zoomSet) return;
-    if (e.key === '+' || e.key === '=') zoomSet(zoomNow() * 1.25);
-    else if (e.key === '-') zoomSet(zoomNow() / 1.25);
-    else if (e.key === '0') zoomSet(1);
-  };
-  document.addEventListener('keydown', onKey, true);
-  current = { root, onKey };
-
-  const top = el('div', 'cf-top');
-  const title = el('div', 'cf-title');
-  title.append(el('b', '', name), el('small', '', [type.label, fmtSize(att.size)].filter(Boolean).join(' · ')));
-  top.append(
-    title,
-    btn('download', 'تنزيل', (b) => download(att, b), true),
-    btn('copy', isImage ? 'نسخ الصورة' : 'نسخ الرابط', () => copyAttachment(att), true),
-    btn('external', 'فتح في تبويب جديد', () => window.open(att.url, '_blank', 'noopener'), true),
-    btn('close', 'إغلاق', () => closeViewer(), true),
+  if (dock) return dock;
+  dock = el('div', 'cf-dock');
+  dock.setAttribute('role', 'toolbar');
+  dock.setAttribute('aria-label', 'إجراءات المرفق');
+  dock.append(
+    dockBtn('eye', 'عرض', (att, b, msg) => openViewer(msg)),
+    dockBtn('copy', 'نسخ', (att) => copyAttachment(att)),
+    dockBtn('download', 'تنزيل', (att, b) => download(att, b)),
+    dockBtn('external', 'فتح في المتصفح', (att) => openExternal(att)),
   );
-
-  const stage = el('div', 'cf-stage');
-  root.append(top, stage);
-
-  if (isImage) {
-    const img = el('img');
-    img.src = att.url;
-    img.alt = name;
-    img.draggable = false;
-    img.decoding = 'async';
-    stage.append(img);
-
-    let scale = 1;
-    const label = el('span', 'cf-zoom-lbl', '100%');
-    const apply = (s) => {
-      scale = Math.min(4, Math.max(0.25, s));
-      const big = scale !== 1;
-      img.style.width = big ? `${Math.round(scale * 100)}%` : '';
-      img.style.maxWidth = big ? 'none' : '';
-      img.style.maxHeight = big ? 'none' : '';
-      label.textContent = `${Math.round(scale * 100)}%`;
-    };
-    zoomSet = apply;
-    zoomNow = () => scale;
-
-    img.addEventListener('dblclick', () => apply(scale > 1 ? 1 : 2.5));
-    img.addEventListener('error', () => stage.replaceChildren(fileCard(att)));
-    stage.addEventListener('wheel', (e) => {
-      if (!e.ctrlKey) return;
-      e.preventDefault();
-      apply(scale * (e.deltaY < 0 ? 1.1 : 1 / 1.1));
-    }, { passive: false });
-
-    const zoomBar = el('div', 'cf-zoom');
-    zoomBar.append(
-      btn('minus', 'تصغير', () => apply(scale / 1.25), true),
-      label,
-      btn('plus', 'تكبير', () => apply(scale * 1.25), true),
-      btn('reset', 'الحجم الأصلي', () => apply(1), true),
-    );
-    root.append(zoomBar);
-  } else if (isVideo) {
-    const v = el('video', 'cf-media');
-    v.controls = true;
-    v.playsInline = true;
-    v.preload = 'metadata';
-    v.src = att.url;
-    v.addEventListener('error', () => stage.replaceChildren(fileCard(att)));
-    stage.append(v);
-  } else if (isAudio) {
-    const card = el('div', 'cf-card');
-    const a = el('audio');
-    a.controls = true;
-    a.src = att.url;
-    card.append(el('div', `cf-badge cf-t-${type.tone}`, type.short), el('b', '', name), a);
-    stage.append(card);
-  } else if (isPdf || isOffice) {
-    stage.classList.add('cf-doc');
-    const frame = el('iframe');
-    frame.title = name;
-    frame.src = isPdf
-      ? att.url
-      : `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(att.url)}`;
-    stage.append(frame);
-    if (isOffice) {
-      root.append(el('div', 'cf-note',
-        'معاينة ملفات Office تتم عبر خدمة مايكروسوفت، وتحتاج اتصالاً بالإنترنت. إن لم تظهر فاستخدم زر التنزيل.'));
-    }
-  } else if (isText) {
-    const pre = el('pre', 'cf-text', 'جارٍ تحميل المعاينة…');
-    stage.append(pre);
-    fetch(att.url)
-      .then((r) => { if (!r.ok) throw new Error('http'); return r.text(); })
-      .then((t) => {
-        if (current?.root !== root) return;
-        pre.textContent = t.length > TEXT_MAX_CHARS ? `${t.slice(0, TEXT_MAX_CHARS)}\n…` : t;
-      })
-      .catch(() => { if (current?.root === root) stage.replaceChildren(fileCard(att)); });
-  } else {
-    stage.append(fileCard(att));
-  }
-
-  document.body.append(root);
-  stage.addEventListener('click', (e) => { if (e.target === stage) closeViewer(); });
-  top.lastElementChild?.focus?.();
+  // بقاء الشريط مفتوحاً عند مرور الفأرة عليه
+  dock.addEventListener('pointerenter', () => clearTimeout(dockHideTimer));
+  dock.addEventListener('pointerleave', scheduleHide);
+  document.body.append(dock);
+  return dock;
 }
-
-// ---------- الربط بالرسائل ----------
-function withAtt(row, fn) {
-  const a = attOf(row._cfMsg);
-  if (a) return fn(a);
+function dockBtn(icon, label, run) {
+  const b = el('button');
+  b.type = 'button';
+  b.title = label;
+  b.setAttribute('aria-label', label);
+  b.innerHTML = svg(icon, 16);
+  b.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const msg = dockRow?._cfMsg;
+    const att = attOf(msg);
+    if (att) run(att, b, msg);
+  });
+  return b;
 }
-
-function buildBar(row) {
-  const bar = el('div', 'cf-bar');
-  bar.setAttribute('role', 'group');
-  bar.setAttribute('aria-label', 'إجراءات المرفق');
-  bar.append(
-    btn('eye', 'عرض', () => openViewer(row._cfMsg)),
-    btn('copy', 'نسخ', () => withAtt(row, copyAttachment)),
-    btn('download', 'تنزيل', (b) => withAtt(row, (a) => download(a, b))),
-  );
-  return bar;
+function showDock(row, target) {
+  if (current || document.documentElement.classList.contains('cs-sel-on')) return;
+  ensureDock();
+  clearTimeout(dockHideTimer);
+  dockRow = row;
+  dockTarget = target;
+  positionDock();
 }
+function positionDock() {
+  if (!dock || !dockTarget) return;
+  if (!dockTarget.isConnected) return hideDock();
+  const r = dockTarget.getBoundingClientRect();
+  if (r.width < 40 || r.bottom < 0 || r.top > innerHeight) return hideDock();
+  dock.classList.add('cf-show');
+  const w = dock.offsetWidth;
+  const h = dock.offsetHeight;
+  const left = Math.min(Math.max(8, r.right - w - 8), innerWidth - w - 8);
+  // الصوت: يظهر الشريط فوقه خارجه حتى لا يغطي أدوات المشغل
+  const isAudio = dockTarget.tagName === 'AUDIO';
+  let top = isAudio ? r.top - h - 6 : r.top + 8;
+  if (top < 8) top = r.top + 8;
+  top = Math.min(Math.max(8, top), innerHeight - h - 8);
+  dock.style.left = `${left}px`;
+  dock.style.top = `${top}px`;
+}
+function scheduleHide() {
+  clearTimeout(dockHideTimer);
+  dockHideTimer = setTimeout(hideDock, 160);
+}
+function hideDock() {
+  clearTimeout(dockHideTimer);
+  dockRow = null;
+  dockTarget = null;
+  dock?.classList.remove('cf-show');
+}
+function onViewportChange() {
+  if (!dock || !dock.classList.contains('cf-show')) return;
+  cancelAnimationFrame(rafId);
+  rafId = requestAnimationFrame(positionDock);
+}
+window.addEventListener('scroll', onViewportChange, { capture: true, passive: true });
+window.addEventListener('resize', onViewportChange, { passive: true });
 
-function findAttachmentEl(row, att) {
-  const nodes = row.querySelectorAll('img, a[href], video, audio, iframe');
-  const usable = [...nodes].filter((n) => !n.closest('.cf-bar') && !n.closest(AVATAR_SEL));
-  for (const n of usable) {
-    const v = n.currentSrc || n.getAttribute('src') || n.getAttribute('href') || '';
-    if (sameUrl(v, att.url)) return n;
-  }
-  // احتياط إذا لم يتطابق الرابط حرفياً
-  for (const n of usable) {
-    if (n.tagName === 'IMG' && att.kind === 'image') return n;
-    if (n.tagName === 'VIDEO' || n.tagName === 'AUDIO') return n;
-    if (n.tagName === 'A' && /cloudinary/i.test(n.href)) return n;
-  }
+// ---------- اكتشاف عنصر المرفق داخل الصف ----------
+function attachmentTargetOf(row, node) {
+  const hit = node?.closest?.(TARGET_SEL);
+  if (!hit || !row.contains(hit)) return null;
+  if (hit.closest(AVATAR_SEL)) return null;
+  const att = attOf(row._cfMsg);
+  if (!att) return null;
+  const v = hit.currentSrc || hit.getAttribute('src') || hit.getAttribute('href') || '';
+  if (sameUrl(v, att.url)) return hit;
+  if (hit.tagName === 'IMG' && catOf(att) === 'image') return hit;
+  if (hit.tagName === 'A' && /cloudinary/i.test(hit.href)) return hit;
+  if (hit.tagName === 'VIDEO' || hit.tagName === 'AUDIO' || hit.tagName === 'IFRAME') return hit;
   return null;
 }
-
+function onRowPointerOver(e) {
+  if (e.pointerType === 'touch') return; // الهاتف: الإجراءات داخل العارض
+  const row = e.currentTarget;
+  const target = attachmentTargetOf(row, e.target);
+  if (target) showDock(row, target);
+  else if (dockRow === row) scheduleHide();
+}
+function onRowPointerLeave(e) {
+  if (dockRow === e.currentTarget) scheduleHide();
+}
+// النقر على الصورة أو الرابط المرفق يفتح العارض (الفيديو والصوت يبقيان لمشغلهما)
 function onRowClick(e) {
   if (document.documentElement.classList.contains('cs-sel-on')) return; // وضع التحديد له الأولوية
   if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
   const row = e.currentTarget;
-  const att = attOf(row._cfMsg);
-  if (!att) return;
   const hit = e.target.closest?.('img, a[href]');
-  if (!hit || !row.contains(hit) || hit.closest('.cf-bar') || hit.closest(AVATAR_SEL)) return;
-  const v = hit.currentSrc || hit.getAttribute('src') || hit.getAttribute('href') || '';
-  const isAttachment = sameUrl(v, att.url) || (hit.tagName === 'IMG' && att.kind === 'image');
-  if (!isAttachment) return;
+  if (!hit || !row.contains(hit)) return;
+  if (!attachmentTargetOf(row, hit)) return;
   e.preventDefault();
   e.stopPropagation();
   openViewer(row._cfMsg);
 }
 
-// يُستدعى لكل صف رسالة (مثل ChatSelect.attach). آمن عند تكراره.
-function attach(row, message, tries = 0) {
-  if (!row) return;
-  row._cfMsg = message;
-  ensureStyle();
-  if (!row._cfBound) {
-    row._cfBound = true;
-    row.addEventListener('click', onRowClick, true);
-  }
-  const att = attOf(message);
-  if (!att) return;
-  const target = findAttachmentEl(row, att);
-  if (!target) {
-    if (tries < 3) requestAnimationFrame(() => attach(row, message, tries + 1));
-    return;
-  }
-  if (target.nextElementSibling?.classList.contains('cf-bar')) return;
-  target.insertAdjacentElement('afterend', buildBar(row));
+// ============================================================
+// ── نهاية الجزء 1/2 ── الجزء 2 يحتوي: التحليل والعارض والتصدير
+// ============================================================
+// ============================================================
+// ClearNote · js/chat-files.js — الجزء 1/2
+// معاينة المرفقات وتنزيلها ونسخها داخل الشات.
+// - لا يُضاف أي عنصر داخل فقاعة الرسالة (لا تغيير في الأبعاد أو التخطيط).
+// - شريط إجراءات عائم صغير يظهر فوق المرفق عند تمرير الفأرة فقط.
+// - أنماط CSS محقونة ذاتياً، ولا تحتاج ملفات خارجية.
+// ============================================================
+
+const ICONS = {
+  eye: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zm10-3a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+  copy: 'M9 9h11v11H9zM5 15V5h10',
+  download: 'M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3',
+  external: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
+  close: 'M6 6l12 12M18 6 6 18',
+  plus: 'M12 5v14M5 12h14',
+  minus: 'M5 12h14',
+  reset: 'M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4',
+  rotate: 'M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4',
+  fit: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
+  prev: 'M15 6l-6 6 6 6',
+  next: 'M9 6l6 6-6 6',
+  wrap: 'M4 7h16M4 12h12a3 3 0 0 1 0 6h-4m0 0 2-2m-2 2 2 2M4 17h5',
+  code: 'M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14',
+  page: 'M7 3h7l5 5v13H7zM14 3v5h5',
+};
+
+// تصنيف الامتدادات: كل فئة لها وصف ولون ولائحة امتدادات
+const CAT = {
+  image: { label: 'صورة', tone: 'teal', exts: 'jpg jpeg jfif png apng gif webp bmp svg avif ico heic heif' },
+  video: { label: 'فيديو', tone: 'pink', exts: 'mp4 webm ogv m4v mov 3gp mkv avi' },
+  audio: { label: 'مقطع صوتي', tone: 'teal', exts: 'mp3 wav ogg oga m4a aac flac opus weba amr' },
+  pdf: { label: 'مستند PDF', tone: 'red', exts: 'pdf' },
+  word: { label: 'مستند Word', tone: 'blue', exts: 'doc docx odt rtf' },
+  sheet: { label: 'جدول Excel', tone: 'green', exts: 'xls xlsx ods' },
+  slides: { label: 'عرض PowerPoint', tone: 'orange', exts: 'ppt pptx odp' },
+  csv: { label: 'جدول بيانات', tone: 'green', exts: 'csv tsv' },
+  html: { label: 'صفحة ويب', tone: 'indigo', exts: 'html htm xhtml' },
+  code: { label: 'ملف برمجي', tone: 'purple', exts: 'js mjs cjs jsx ts tsx py java kt kts c h cpp cc cxx hpp cs go rs rb php swift dart r lua pl sh bash ps1 bat cmd vb scala sql vue svelte asm' },
+  style: { label: 'ملف تنسيق', tone: 'purple', exts: 'css scss sass less' },
+  data: { label: 'ملف بيانات', tone: 'slate', exts: 'json jsonc geojson xml yaml yml toml ipynb' },
+  text: { label: 'ملف نصي', tone: 'slate', exts: 'txt md markdown log rst tex bib srt vtt ini cfg conf env properties' },
+  archive: { label: 'ملف مضغوط', tone: 'gray', exts: 'zip rar 7z tar gz tgz bz2 xz' },
+  ebook: { label: 'كتاب إلكتروني', tone: 'orange', exts: 'epub' },
+  font: { label: 'خط', tone: 'gray', exts: 'ttf otf woff woff2' },
+  app: { label: 'ملف تنفيذي', tone: 'gray', exts: 'exe msi apk dmg deb' },
+};
+const EXT_MAP = new Map();
+for (const [cat, def] of Object.entries(CAT)) {
+  for (const ext of def.exts.split(' ')) EXT_MAP.set(ext, cat);
 }
 
-export const ChatFiles = Object.freeze({
-  attach,
-  openViewer,
-  closeViewer,
-  download,
-  downloadMany,
-  copyAttachment,
-  copyLink,
-  typeOf,
-  fmtSize,
-});
+// طريقة المعاينة لكل فئة
+const MODE_OF_CAT = {
+  image: 'image', video: 'video', audio: 'audio', pdf: 'pdf',
+  word: 'office', sheet: 'office', slides: 'office',
+  csv: 'table', html: 'html',
+  code: 'text', style: 'text', data: 'text', text: 'text',
+};
+
+const TEXT_MAX_BYTES = 2 * 1024 * 1024;   // أقصى حجم للمعاينة كنص
+const TEXT_MAX_CHARS = 400000;
+const TABLE_MAX_ROWS = 2000;
+const TABLE_MAX_COLS = 80;
+const AVATAR_SEL = '[class*="avatar"]';
+const TARGET_SEL = 'img, a[href], video, audio, iframe';
+const OFFICE_VIEWERS = {
+  ms: (u) => `https://view.officeapps.live.com/op/embed.aspx?src=${encodeURIComponent(u)}`,
+  google: (u) => `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(u)}`,
+};
+
+const CSS = `
+.cf-dock{position:fixed;z-index:9000;display:flex;gap:2px;padding:3px;margin:0;border-radius:10px;background:rgba(17,24,39,.86);box-shadow:0 4px 14px rgba(0,0,0,.28);opacity:0;transform:translateY(-3px);transition:opacity .14s ease,transform .14s ease;pointer-events:none;direction:ltr}
+.cf-dock.cf-show{opacity:1;transform:none;pointer-events:auto}
+.cf-dock button{display:grid;place-items:center;width:28px;height:28px;padding:0;margin:0;border:0;border-radius:7px;background:transparent;color:#fff;cursor:pointer}
+.cf-dock button:hover{background:rgba(255,255,255,.18)}
+.cf-dock button:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.cf-dock button:disabled{opacity:.5;cursor:progress}
+.cf-dock svg{width:16px;height:16px}
+html.cs-sel-on .cf-dock{display:none}
+.cf-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:6px 14px;border-radius:999px;border:1px solid rgba(127,127,127,.35);background:transparent;color:inherit;font:inherit;font-size:13px;line-height:1;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent;transition:background .15s ease}
+.cf-btn:hover{background:rgba(127,127,127,.14)}
+.cf-btn:focus-visible{outline:2px solid #2f7cf6;outline-offset:2px}
+.cf-btn:disabled{opacity:.6;cursor:progress}
+.cf-btn svg{width:15px;height:15px;flex:0 0 auto}
+.cf-busy{opacity:.6;cursor:progress}
+.cf-viewer{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;background:rgba(7,10,18,.96);color:#fff;animation:cf-in .18s ease both}
+.cf-viewer [hidden]{display:none!important}
+.cf-viewer .cf-btn{color:#fff;border-color:rgba(255,255,255,.28)}
+.cf-viewer .cf-btn:hover{background:rgba(255,255,255,.14)}
+.cf-top{display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px;border-bottom:1px solid rgba(255,255,255,.08)}
+.cf-title{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cf-title b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cf-title small{font-size:12px;opacity:.7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cf-tools{display:flex;align-items:center;gap:2px;flex:0 0 auto}
+.cf-ib{display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:10px;background:transparent;color:#fff;cursor:pointer;flex:0 0 auto;-webkit-tap-highlight-color:transparent}
+.cf-ib:hover{background:rgba(255,255,255,.12)}
+.cf-ib:focus-visible{outline:2px solid #8ab4ff;outline-offset:1px}
+.cf-ib[aria-pressed="true"]{background:rgba(255,255,255,.22)}
+.cf-ib:disabled{opacity:.35;cursor:default;background:transparent}
+.cf-ib svg{width:18px;height:18px}
+.cf-stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.cf-stage.cf-scroll{overflow:auto;padding:12px}
+.cf-stage.cf-doc{display:block}
+.cf-img-wrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:none;cursor:zoom-in}
+.cf-img-wrap.cf-can-pan{cursor:grab}
+.cf-img-wrap.cf-dragging{cursor:grabbing}
+.cf-img{max-width:92%;max-height:92%;object-fit:contain;border-radius:6px;transform-origin:center center;transition:transform .12s ease;user-select:none;-webkit-user-drag:none;will-change:transform}
+.cf-img.cf-still{transition:none}
+.cf-media{max-width:100%;max-height:100%;border-radius:10px;background:#000}
+.cf-doc-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.cf-card{display:flex;flex-direction:column;align-items:center;gap:10px;width:min(420px,92vw);padding:22px;border-radius:18px;text-align:center;background:var(--cs-surface,#fff);color:var(--cs-text,#1d2433)}
+.cf-card small{opacity:.7}
+.cf-card audio{width:100%}
+.cf-viewer .cf-card .cf-btn{color:var(--cs-text,#1d2433);border-color:rgba(0,0,0,.16)}
+.cf-viewer .cf-card .cf-btn:hover{background:rgba(0,0,0,.06)}
+.cf-hint{margin:0;font-size:13px;line-height:1.7;opacity:.85}
+.cf-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.cf-badge{width:68px;height:68px;border-radius:18px;display:grid;place-items:center;color:#fff;font-size:14px;font-weight:700;letter-spacing:.4px;direction:ltr}
+.cf-bottom{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid rgba(255,255,255,.08)}
+.cf-bottom:empty{display:none}
+.cf-zoom-lbl{min-width:58px;text-align:center;font-size:13px;font-variant-numeric:tabular-nums}
+.cf-note{padding:6px 14px;font-size:12px;opacity:.75;text-align:center}
+.cf-seg{display:inline-flex;padding:3px;border-radius:10px;background:rgba(255,255,255,.1)}
+.cf-seg button{padding:6px 12px;border:0;border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer}
+.cf-seg button[aria-selected="true"]{background:#fff;color:#152741}
+.cf-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;cursor:pointer}
+.cf-nav:hover{background:rgba(0,0,0,.72)}
+.cf-nav svg{width:22px;height:22px}
+.cf-nav.cf-prev{right:10px}
+.cf-nav.cf-next{left:10px}
+.cf-code{position:absolute;inset:0;display:flex;overflow:auto;background:#0d1321;color:#dbe4f0;direction:ltr;text-align:left;font:13px/1.65 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;tab-size:4}
+.cf-gut{margin:0;padding:12px 10px 12px 14px;color:#4f5d78;background:#0a0f1b;text-align:right;user-select:none;position:sticky;left:0;z-index:1;border-right:1px solid #1b2538;font:inherit;flex:0 0 auto}
+.cf-src{margin:0;padding:12px 18px 24px 12px;font:inherit;white-space:pre;flex:1 1 auto;min-width:0}
+.cf-code.cf-wrap .cf-gut{display:none}
+.cf-code.cf-wrap .cf-src{white-space:pre-wrap;word-break:break-word}
+.tk-c{color:#6a9955;font-style:italic}
+.tk-s{color:#ce9178}
+.tk-n{color:#b5cea8}
+.tk-k{color:#c792ea}
+.tk-t{color:#7fdbca}
+.tk-a{color:#82aaff}
+.cf-table-wrap{position:absolute;inset:0;overflow:auto;background:#fff;color:#1d2433;direction:ltr;text-align:left}
+.cf-table{border-collapse:separate;border-spacing:0;font:13px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.cf-table th,.cf-table td{padding:6px 10px;border-bottom:1px solid #e6eaf1;border-inline-end:1px solid #eef1f6;white-space:nowrap;max-width:320px;overflow:hidden;text-overflow:ellipsis;unicode-bidi:plaintext;background:#fff}
+.cf-table th{position:sticky;top:0;background:#f3f6fb;font-weight:700;z-index:1}
+.cf-table .cf-rn{position:sticky;left:0;background:#f8fafc;color:#7b8699;text-align:center;min-width:44px;z-index:1}
+.cf-table th.cf-rn{z-index:2}
+.cf-meta-bar{position:sticky;bottom:0;padding:6px 10px;font:12px system-ui,sans-serif;background:#f3f6fb;color:#4a5568;border-top:1px solid #e6eaf1}
+.cf-t-red{background:#e5484d}
+.cf-t-blue{background:#2f6fe4}
+.cf-t-green{background:#1f9d55}
+.cf-t-orange{background:#ef7d1a}
+.cf-t-gray{background:#6b7280}
+.cf-t-slate{background:#475569}
+.cf-t-purple{background:#7c4dd6}
+.cf-t-teal{background:#0f9488}
+.cf-t-pink{background:#d6457a}
+.cf-t-indigo{background:#4f46e5}
+#cf-toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,16px);opacity:0;pointer-events:none;background:#1d2433;color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;max-width:90vw;z-index:10001;transition:opacity .25s ease,transform .25s ease;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#cf-toast.cf-show{opacity:1;transform:translate(-50%,0)}
+#cf-toast[data-tone="success"]{background:#1f7a4a}
+#cf-toast[data-tone="danger"]{background:#b42318}
+@keyframes cf-in{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
+@media (max-width:640px){.cf-title small{display:none}.cf-ib{width:34px;height:34px}}
+@media (prefers-reduced-motion:reduce){.cf-viewer,.cf-img{animation:none;transition:none}#cf-toast{transition:none}}
+`;
+
+let current = null;      // العارض المفتوح حالياً
+let toastTimer = 0;
+const rows = new Set();  // صفوف الرسائل المرتبطة بالوحدة (للتنقل بين المرفقات)
+let dock = null;         // الشريط العائم فوق المرفق
+let dockRow = null;      // صف الرسالة الحالي للشريط
+let dockTarget = null;   // عنصر المرفق الحالي للشريط
+let dockHideTimer = 0;
+let rafId = 0;
+
+// ---------- أدوات صغيرة ----------
+function el(tag, cls = '', text = '') {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text) node.textContent = text;
+  return node;
+}
+function svg(name, size = 16) {
+  const d = ICONS[name] || '';
+  return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+}
+function escHtml(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+function ensureStyle() {
+  if (document.getElementById('cf-style')) return;
+  const style = el('style');
+  style.id = 'cf-style';
+  style.textContent = CSS;
+  document.head.append(style);
+}
+// زر أيقونة في العارض
+function ib(icon, label, onClick, extraClass = '') {
+  const b = el('button', `cf-ib ${extraClass}`.trim());
+  b.type = 'button';
+  b.title = label;
+  b.setAttribute('aria-label', label);
+  b.innerHTML = svg(icon, 18);
+  b.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    onClick(b);
+  });
+  return b;
+}
+// زر نصي (للبطاقات)
+function tbtn(icon, label, onClick) {
+  const b = el('button', 'cf-btn');
+  b.type = 'button';
+  b.setAttribute('aria-label', label);
+  b.innerHTML = svg(icon, 15);
+  b.append(el('span', 'cf-lbl', label));
+  b.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    onClick(b);
+  });
+  return b;
+}
+function extOf(name = '') {
+  const m = /\.([a-z0-9]+)$/i.exec(String(name));
+  return m ? m[1].toLowerCase() : '';
+}
+function catOf(att) {
+  const ext = extOf(att?.name);
+  if (EXT_MAP.has(ext)) return EXT_MAP.get(ext);
+  if (att?.kind && CAT[att.kind]) return att.kind;
+  if (String(att?.mime || '').startsWith('text/')) return 'text';
+  return 'file';
+}
+function typeOf(att) {
+  const cat = catOf(att);
+  const ext = extOf(att?.name);
+  const def = CAT[cat];
+  return {
+    cat,
+    label: def ? def.label : (ext ? `ملف ${ext.toUpperCase()}` : 'ملف'),
+    short: (ext || cat).slice(0, 4).toUpperCase(),
+    tone: def ? def.tone : 'gray',
+    ext,
+  };
+}
+function modeOf(att) {
+  return MODE_OF_CAT[catOf(att)] || 'card';
+}
+function fmtSize(bytes) {
+  const n = Number(bytes) || 0;
+  if (n <= 0) return '';
+  if (n < 1024) return `${n} بايت`;
+  if (n < 1048576) return `${(n / 1024).toFixed(1)} كيلوبايت`;
+  return `${(n / 1048576).toFixed(1)} ميجابايت`;
+}
+function safeName(name) {
+  const clean = String(name || 'file').replace(/[\\/:*?"<>|\x00-\x1f]/g, '_').trim();
+  return clean.slice(0, 120) || 'file';
+}
+function attOf(message) {
+  const a = message?.attachment;
+  return a && typeof a.url === 'string' && a.url ? a : null;
+}
+function sameUrl(a, b) {
+  const norm = (u) => String(u || '').replace(/^http:\/\//i, 'https://');
+  return !!a && !!b && norm(a) === norm(b);
+}
+function toast(text, tone = 'info') {
+  let box = document.getElementById('cf-toast');
+  if (!box) {
+    box = el('div');
+    box.id = 'cf-toast';
+    box.setAttribute('role', 'status');
+    box.setAttribute('aria-live', 'polite');
+    document.body.append(box);
+  }
+  box.textContent = text;
+  box.dataset.tone = tone;
+  box.classList.add('cf-show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => box.classList.remove('cf-show'), 2600);
+}
+function setBusy(b, busy, text = '') {
+  if (!b) return;
+  b.disabled = busy;
+  b.classList.toggle('cf-busy', busy);
+  const label = b.querySelector('.cf-lbl');
+  if (label) {
+    if (!label.dataset.base) label.dataset.base = label.textContent;
+    label.textContent = busy ? (text || '…') : label.dataset.base;
+    return;
+  }
+  // أزرار الأيقونات: نعرض نسبة التقدم في التلميح
+  if (busy) {
+    if (!b.dataset.base) b.dataset.base = b.title;
+    b.title = text || '…';
+  } else if (b.dataset.base) {
+    b.title = b.dataset.base;
+    delete b.dataset.base;
+  }
+}
+
+// ---------- الحافظة ----------
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch { /* نجرب الاحتياط */ }
+  try {
+    const ta = el('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    Object.assign(ta.style, { position: 'fixed', opacity: '0', top: '0', left: '0' });
+    document.body.append(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  } catch {
+    return false;
+  }
+}
+async function toPng(blob) {
+  if (blob.type === 'image/png') return blob;
+  const bmp = await createImageBitmap(blob);
+  const canvas = el('canvas');
+  canvas.width = bmp.width;
+  canvas.height = bmp.height;
+  canvas.getContext('2d').drawImage(bmp, 0, 0);
+  bmp.close?.();
+  return new Promise((resolve, reject) =>
+    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('png'))), 'image/png')
+  );
+}
+async function copyImageBlob(url) {
+  try {
+    if (!navigator.clipboard?.write || !window.ClipboardItem) return false;
+    // نمرر وعداً (Promise) حتى يحتفظ المتصفح بإذن النقر أثناء التحميل
+    const png = fetchBlob(url).then(toPng);
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+    return true;
+  } catch {
+    return false;
+  }
+}
+async function copyLink(att) {
+  const ok = await copyText(att?.url || '');
+  toast(ok ? 'تم نسخ الرابط' : 'تعذّر النسخ على هذا المتصفح', ok ? 'success' : 'danger');
+}
+// الصورة تُنسخ كصورة، وغيرها يُنسخ رابطه
+async function copyAttachment(att) {
+  if (!att?.url) return;
+  if (catOf(att) !== 'image') return copyLink(att);
+  if (await copyImageBlob(att.url)) return toast('تم نسخ الصورة إلى الحافظة', 'success');
+  const ok = await copyText(att.url);
+  toast(
+    ok ? 'لم يسمح المتصفح بنسخ الصورة، تم نسخ رابطها' : 'تعذّر النسخ على هذا المتصفح',
+    ok ? 'info' : 'danger'
+  );
+}
+function openExternal(att) {
+  if (att?.url) window.open(att.url, '_blank', 'noopener');
+}
+
+// ---------- التنزيل ----------
+async function fetchBlob(url, onProgress) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  if (!res.body || !onProgress) return res.blob();
+  const total = Number(res.headers.get('content-length')) || 0;
+  const reader = res.body.getReader();
+  const parts = [];
+  let got = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    parts.push(value);
+    got += value.length;
+    if (total) onProgress(Math.min(99, Math.round((got / total) * 100)));
+  }
+  return new Blob(parts, { type: res.headers.get('content-type') || 'application/octet-stream' });
+}
+function saveUrl(href, name) {
+  const a = el('a');
+  a.href = href;
+  a.download = name;
+  a.rel = 'noopener';
+  document.body.append(a);
+  a.click();
+  a.remove();
+}
+function saveBlob(blob, name) {
+  const url = URL.createObjectURL(blob);
+  saveUrl(url, name);
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+async function download(att, btnEl = null) {
+  if (!att?.url) return;
+  const name = safeName(att.name);
+  setBusy(btnEl, true, '0%');
+  try {
+    const blob = await fetchBlob(att.url, (p) => setBusy(btnEl, true, `${p}%`));
+    saveBlob(blob, name);
+    toast(`تم تنزيل: ${name}`, 'success');
+  } catch {
+    // احتياط: Cloudinary يجبر التنزيل بهذا المعامل دون فتح الملف في الصفحة
+    if (att.url.includes('/upload/')) {
+      saveUrl(att.url.replace('/upload/', '/upload/fl_attachment/'), name);
+    } else {
+      openExternal(att);
+    }
+    toast('بدأ التنزيل', 'info');
+  } finally {
+    setBusy(btnEl, false);
+  }
+}
+async function downloadMany(messages = []) {
+  const list = messages.map(attOf).filter(Boolean);
+  for (const att of list) {
+    await download(att);
+    await new Promise((r) => setTimeout(r, 400));
+  }
+  return list.length;
+}
+
+// ---------- الشريط العائم فوق المرفق (لا يدخل في الرسالة أبداً) ----------
+function ensureDock() {
+  ensureStyle();
+  if (dock) return dock;
+  dock = el('div', 'cf-dock');
+  dock.setAttribute('role', 'toolbar');
+  dock.setAttribute('aria-label', 'إجراءات المرفق');
+  dock.append(
+    dockBtn('eye', 'عرض', (att, b, msg) => openViewer(msg)),
+    dockBtn('copy', 'نسخ', (att) => copyAttachment(att)),
+    dockBtn('download', 'تنزيل', (att, b) => download(att, b)),
+    dockBtn('external', 'فتح في المتصفح', (att) => openExternal(att)),
+  );
+  // بقاء الشريط مفتوحاً عند مرور الفأرة عليه
+  dock.addEventListener('pointerenter', () => clearTimeout(dockHideTimer));
+  dock.addEventListener('pointerleave', scheduleHide);
+  document.body.append(dock);
+  return dock;
+}
+function dockBtn(icon, label, run) {
+  const b = el('button');
+  b.type = 'button';
+  b.title = label;
+  b.setAttribute('aria-label', label);
+  b.innerHTML = svg(icon, 16);
+  b.addEventListener('click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const msg = dockRow?._cfMsg;
+    const att = attOf(msg);
+    if (att) run(att, b, msg);
+  });
+  return b;
+}
+function showDock(row, target) {
+  if (current || document.documentElement.classList.contains('cs-sel-on')) return;
+  ensureDock();
+  clearTimeout(dockHideTimer);
+  dockRow = row;
+  dockTarget = target;
+  positionDock();
+}
+function positionDock() {
+  if (!dock || !dockTarget) return;
+  if (!dockTarget.isConnected) return hideDock();
+  const r = dockTarget.getBoundingClientRect();
+  if (r.width < 40 || r.bottom < 0 || r.top > innerHeight) return hideDock();
+  dock.classList.add('cf-show');
+  const w = dock.offsetWidth;
+  const h = dock.offsetHeight;
+  const left = Math.min(Math.max(8, r.right - w - 8), innerWidth - w - 8);
+  // الصوت: يظهر الشريط فوقه خارجه حتى لا يغطي أدوات المشغل
+  const isAudio = dockTarget.tagName === 'AUDIO';
+  let top = isAudio ? r.top - h - 6 : r.top + 8;
+  if (top < 8) top = r.top + 8;
+  top = Math.min(Math.max(8, top), innerHeight - h - 8);
+  dock.style.left = `${left}px`;
+  dock.style.top = `${top}px`;
+}
+function scheduleHide() {
+  clearTimeout(dockHideTimer);
+  dockHideTimer = setTimeout(hideDock, 160);
+}
+function hideDock() {
+  clearTimeout(dockHideTimer);
+  dockRow = null;
+  dockTarget = null;
+  dock?.classList.remove('cf-show');
+}
+function onViewportChange() {
+  if (!dock || !dock.classList.contains('cf-show')) return;
+  cancelAnimationFrame(rafId);
+  rafId = requestAnimationFrame(positionDock);
+}
+window.addEventListener('scroll', onViewportChange, { capture: true, passive: true });
+window.addEventListener('resize', onViewportChange, { passive: true });
+
+// ---------- اكتشاف عنصر المرفق داخل الصف ----------
+function attachmentTargetOf(row, node) {
+  const hit = node?.closest?.(TARGET_SEL);
+  if (!hit || !row.contains(hit)) return null;
+  if (hit.closest(AVATAR_SEL)) return null;
+  const att = attOf(row._cfMsg);
+  if (!att) return null;
+  const v = hit.currentSrc || hit.getAttribute('src') || hit.getAttribute('href') || '';
+  if (sameUrl(v, att.url)) return hit;
+  if (hit.tagName === 'IMG' && catOf(att) === 'image') return hit;
+  if (hit.tagName === 'A' && /cloudinary/i.test(hit.href)) return hit;
+  if (hit.tagName === 'VIDEO' || hit.tagName === 'AUDIO' || hit.tagName === 'IFRAME') return hit;
+  return null;
+}
+function onRowPointerOver(e) {
+  if (e.pointerType === 'touch') return; // الهاتف: الإجراءات داخل العارض
+  const row = e.currentTarget;
+  const target = attachmentTargetOf(row, e.target);
+  if (target) showDock(row, target);
+  else if (dockRow === row) scheduleHide();
+}
+function onRowPointerLeave(e) {
+  if (dockRow === e.currentTarget) scheduleHide();
+}
+// النقر على الصورة أو الرابط المرفق يفتح العارض (الفيديو والصوت يبقيان لمشغلهما)
+function onRowClick(e) {
+  if (document.documentElement.classList.contains('cs-sel-on')) return; // وضع التحديد له الأولوية
+  if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  const row = e.currentTarget;
+  const hit = e.target.closest?.('img, a[href]');
+  if (!hit || !row.contains(hit)) return;
+  if (!attachmentTargetOf(row, hit)) return;
+  e.preventDefault();
+  e.stopPropagation();
+  openViewer(row._cfMsg);
+}
+
+// ============================================================
+// ── نهاية الجزء 1/2 ── الجزء 2 يحتوي: التحليل والعارض والتصدير
+// ============================================================
