@@ -27,10 +27,10 @@ const CLOUDINARY_UPLOAD_PRESET = "clearnote_unsigned";
 const LIMITS = {
   avatar: 10 * 1024 * 1024,
   post: 10 * 1024 * 1024,
-  pdf: 10 * 1024 * 1024,
-  chat_image: 10 * 1024 * 1024,
-  chat_file: 10 * 1024 * 1024,
-  chat_voice: 10 * 1024 * 1024,
+  pdf: 50 * 1024 * 1024,
+  chat_image: 50 * 1024 * 1024,
+  chat_file: 50 * 1024 * 1024,
+  chat_voice: 50 * 1024 * 1024,
   video: 100 * 1024 * 1024
 };
 
@@ -146,7 +146,7 @@ export function formatChatTime(date) {
 export async function signUp(email, password, name, extraData = {}) {
   const cred = await createUserWithEmailAndPassword(auth, email, password);
   await setDoc(doc(db, "users", cred.user.uid), {
-    uid: cred.user.uid, email, name, ...extraData,
+  uid: cred.user.uid, email, name, nameLower: (name || '').toLowerCase(), usernameLower: (extraData.username || '').toLowerCase(), ...extraData,
     followersCount: 0, followingCount: 0, postsCount: 0,
     isVerified: false, verifiedUntil: null,
     privacy: { bio: 'public', phone: 'private', uniEmail: 'private', university: 'public' },
@@ -295,6 +295,8 @@ export async function updateUserProfile(uid, updates, editedBy = 'self') {
   if (changedFields.length === 0) return [];
 
   const finalUpdates = { ...updates, updatedAt: serverTimestamp() };
+  if (typeof updates.name === 'string') finalUpdates.nameLower = updates.name.toLowerCase();
+  if (typeof updates.username === 'string') finalUpdates.usernameLower = updates.username.toLowerCase();
   if (updates.privacy && oldData.privacy) finalUpdates.privacy = { ...oldData.privacy, ...updates.privacy };
   if (updates.chatPrivacy && oldData.chatPrivacy) finalUpdates.chatPrivacy = { ...oldData.chatPrivacy, ...updates.chatPrivacy };
 
@@ -589,7 +591,7 @@ export async function createConversation(uid, data) {
         id: notifRef.id, type: 'chat_added',
         title: 'أضفتك إلى محادثة',
         message: `${userData.name} أضافك إلى "${name}"`,
-        link: `chat.html#/c/${convRef.id}`,
+        link: `chat.html?chat=${convRef.id}`,
         meta: { convId: convRef.id },
         read: false, createdAt: serverTimestamp()
       });
@@ -667,7 +669,7 @@ export async function getOrCreateDM(uid, targetUid) {
   await createNotification(
     targetUid, 'message_request', '📩 طلب مراسلة جديد',
     `${myData.name} يريد مراسلتك`,
-    'chat.html#/requests', { requestId: reqRef.id }
+    'chat.html', { requestId: reqRef.id }
   ).catch(() => {});
 
   return { requestId: reqRef.id, status: 'request_sent' };
@@ -724,7 +726,7 @@ export async function acceptMessageRequest(reqId, myUid) {
     id: notifRef.id, type: 'message_request_accepted',
     title: '✅ تم قبول طلب المراسلة',
     message: `${myData?.name || ''} قبل طلبك`,
-    link: `chat.html#/c/${convRef.id}`,
+    link: `chat.html?chat=${convRef.id}`,
     meta: { convId: convRef.id },
     read: false, createdAt: serverTimestamp()
   });
@@ -991,7 +993,7 @@ export async function sendMessage(convId, msgData) {
         id: notifRef.id, type: 'mention',
         title: 'أشار إليك',
         message: `${userData?.name || ''}: ${preview}`,
-        link: `chat.html#/c/${convId}`,
+        link: `chat.html?chat=${convId}`,
         meta: { convId, msgId: msgRef.id },
         read: false, createdAt: serverTimestamp()
       });
@@ -1301,6 +1303,29 @@ export async function searchUsersByName(queryText, max = 20) {
     limit(max)
   ));
   return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+}
+
+export async function searchUsers(queryText, max = 20) {
+  const term = String(queryText || '').trim().toLowerCase();
+  if (term.length < 2) return [];
+  const byName = getDocs(query(
+    collection(db, 'users'),
+    where('nameLower', '>=', term),
+    where('nameLower', '<=', term + '\uf8ff'),
+    limit(max)
+  ));
+  const byUsername = getDocs(query(
+    collection(db, 'users'),
+    where('usernameLower', '>=', term),
+    where('usernameLower', '<=', term + '\uf8ff'),
+    limit(max)
+  ));
+  const [a, b] = await Promise.allSettled([byName, byUsername]);
+  const map = new Map();
+  [a, b].forEach(r => {
+    if (r.status === 'fulfilled') r.value.docs.forEach(d => map.set(d.id, { id: d.id, ...d.data() }));
+  });
+  return [...map.values()].slice(0, max);
 }
 
 export async function searchConversationsByName(queryText, max = 20) {
