@@ -1306,26 +1306,81 @@ export async function searchUsersByName(queryText, max = 20) {
 }
 
 export async function searchUsers(queryText, max = 20) {
-  const term = String(queryText || '').trim().toLowerCase();
-  if (term.length < 2) return [];
-  const byName = getDocs(query(
-    collection(db, 'users'),
-    where('nameLower', '>=', term),
-    where('nameLower', '<=', term + '\uf8ff'),
-    limit(max)
-  ));
-  const byUsername = getDocs(query(
-    collection(db, 'users'),
-    where('usernameLower', '>=', term),
-    where('usernameLower', '<=', term + '\uf8ff'),
-    limit(max)
-  ));
-  const [a, b] = await Promise.allSettled([byName, byUsername]);
-  const map = new Map();
-  [a, b].forEach(r => {
-    if (r.status === 'fulfilled') r.value.docs.forEach(d => map.set(d.id, { id: d.id, ...d.data() }));
+  const raw = String(queryText || '').trim();
+  if (raw.length < 2) return [];
+  const lower = raw.toLowerCase();
+  const handle = raw.replace(/^@/, '');
+  const handleLower = handle.toLowerCase();
+  const digits = raw.replace(/\D/g, '');
+  const col = collection(db, 'users');
+  const uniq = (arr) => [...new Set(arr.filter(Boolean))];
+  const prefix = (field, value) => query(
+    col, where(field, '>=', value), where(field, '<=', value + '\uf8ff'), limit(max)
+  );
+  const isEmail = raw.includes('@') && !raw.startsWith('@');
+  const isPhone = !isEmail && digits.length >= 6 && /^[+\d\s\-()]+$/.test(raw);
+  const isPublicField = (data, field) =>
+    (data.privacy?.[field] || DEFAULT_PRIVACY[field]) === 'public';
+
+  const tasks = [];
+  if (isEmail) {
+    const vals = uniq([raw, lower]);
+    tasks.push({ kind: 'email', q: query(col, where('email', 'in', vals), limit(max)) });
+    tasks.push({ kind: 'uniEmail', q: query(col, where('uniEmail', 'in', vals), limit(max)) });
+  } else if (isPhone) {
+    const local = digits.startsWith('20') && digits.length >= 12
+      ? digits.slice(2)
+      : digits.replace(/^0+/, '');
+    const variants = uniq([digits, `0${local}`, `20${local}`]);
+    tasks.push({ kind: 'phone', q: query(col, where('phone', 'in', uniq([raw, ...variants])), limit(max)) });
+    tasks.push({ kind: 'phone', q: query(col, where('digits', 'in', variants), limit(max)) });
+  } else {
+    tasks.push({ kind: 'name', q: prefix('name', raw) });
+    tasks.push({ kind: 'name', q: prefix('nameLower', lower) });
+    tasks.push({ kind: 'name', q: query(col, where('lower', 'in', [lower]), limit(max)) });
+    tasks.push({ kind: 'name', q: query(col, where('term', 'in', uniq([raw, lower])), limit(max)) });
+    tasks.push({ kind: 'username', q: prefix('username', handle) });
+    tasks.push({ kind: 'username', q: prefix('usernameLower', handleLower) });
+  }
+
+  const scoreOf = (kind, d) => {
+    if (kind === 'email' || kind === 'uniEmail' || kind === 'phone') return 3;
+    const nm = String(d.nameLower || d.name || '').toLowerCase();
+    const un = String(d.usernameLower || d.username || '').replace(/^@/, '').toLowerCase();
+    if (nm === lower || (handleLower && un === handleLower)) return 3;
+    if (nm.startsWith(lower) || (handleLower && un.startsWith(handleLower))) return 2;
+    return 1;
+  };
+
+  const settled = await Promise.allSettled(tasks.map((t) => getDocs(t.q)));
+  const found = new Map();
+  let firstError = null;
+  let okCount = 0;
+  settled.forEach((r, i) => {
+    const { kind } = tasks[i];
+    if (r.status === 'rejected') {
+      firstError = firstError || r.reason;
+      console.warn('[searchUsers] فشل بحث:', kind, r.reason);
+      return;
+    }
+    okCount += 1;
+    r.value.docs.forEach((d) => {
+      const data = d.data();
+      if (kind === 'phone' && !isPublicField(data, 'phone')) return;
+      if (kind === 'uniEmail' && !isPublicField(data, 'uniEmail')) return;
+      const score = scoreOf(kind, data);
+      const prev = found.get(d.id);
+      if (!prev || score > prev.score) found.set(d.id, { score, user: { ...data, id: d.id } });
+    });
   });
-  return [...map.values()].slice(0, max);
+  if (okCount === 0 && firstError) throw firstError;
+
+  return [...found.values()]
+    .sort((a, b) =>
+      b.score - a.score ||
+      String(a.user.name || '').localeCompare(String(b.user.name || ''), 'ar'))
+    .slice(0, max)
+    .map((x) => x.user);
 }
 
 export async function searchConversationsByName(queryText, max = 20) {
