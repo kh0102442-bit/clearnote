@@ -1064,7 +1064,37 @@ function doRead(chatId) {
 
 /* ---------- الكتابة الفعلية للرسالة ---------- */
 
+/* ---------- إنشاء المحادثة عند أول رسالة ----------
+   القاعدة تقرأ المحادثة كما هي قبل الدفعة، لذلك تكون الخطوتان منفصلتين:
+   1) إنشاء المستند بحالة pending و requestSent = false
+   2) دفعة واحدة: الرسالة + requestSent = true */
+async function createPendingChat(chatId) {
+  const v = S.chatDocs.get(chatId);
+  const participants = Array.isArray(v?.participants) ? [...v.participants].sort() : [];
+  if (participants.length !== 2 || !participants.includes(S.uid)) {
+    throw new ChatError('invalid', 'بيانات المحادثة غير صالحة');
+  }
+  const ref = chatRef(chatId);
+  try {
+    await setDoc(ref, {
+      participants,
+      createdAt: serverTimestamp(),
+      status: CHAT_STATUS.PENDING,
+      requesterUid: S.uid,
+      requestSent: false,
+      readAt: { [S.uid]: serverTimestamp() },
+    });
+  } catch (err) {
+    // أنشأها الطرف الآخر في اللحظة نفسها: نكمل بالبيانات الموجودة
+    const again = await getDoc(ref).catch(() => null);
+    if (!again || !again.exists()) throw toChatError(err, 'تعذّر بدء المحادثة');
+    S.chatDocs.set(chatId, again.data(DATA_OPTS));
+  }
+  VIRTUAL.delete(chatId);
+}
+
 async function writeMessage(chatId, id, body, needsRequest) {
+  if (VIRTUAL.has(chatId)) await createPendingChat(chatId);
   const batch = writeBatch(S.db);
   const payload = {
     senderUid: S.uid,
@@ -1088,8 +1118,19 @@ async function writeMessage(chatId, id, body, needsRequest) {
   if (needsRequest) meta.requestSent = true;
   batch.update(chatRef(chatId), meta);
   await batch.commit();
-}
 
+  if (needsRequest) {
+    // يمنع إرسال رسالة ثانية فوراً، قبل وصول اللقطة من الخادم
+    patchChatDoc(chatId, { requestSent: true });
+    if (S.active?.id === chatId) announceActive();
+    emitChatsNow();
+  }
+  // المستند صار موجوداً الآن: نبدأ الاستماع إن لم يكن قد بدأ (محادثة جديدة)
+  if (T.chatId === chatId && !T.unsubMsgs) {
+    subscribeMessages(chatId, T.token);
+    subscribeTyping(chatId, T.token);
+  }
+}
 /* ---------- الإرسال مع الحالات وإعادة المحاولة ---------- */
 
 async function dispatch(chatId, id, body) {
@@ -1482,6 +1523,11 @@ async function ensureBlockOwner(chatId, d) {
 
 /* ---------- فتح المحادثة وإغلاقها ---------- */
 
+/* ---------- المحادثة الجديدة قبل أول رسالة ----------
+   فتح محادثة جديدة لا يكتب شيئاً في قاعدة البيانات.
+   النسخة المحلية فقط تُحفظ هنا، والمستند يُنشأ عند أول رسالة. */
+const VIRTUAL = new Set();
+
 function leaveChat(emitNull = true) {
   const prev = T.chatId;
   stopMessages();
@@ -1499,6 +1545,11 @@ function leaveChat(emitNull = true) {
   T.lastTypingSent = 0;
   T.viewKey = '';
   S.active = null;
+  if (prev && VIRTUAL.has(prev)) {
+    // محادثة لم تُرسل فيها رسالة: تختفي من الذاكرة عند المغادرة
+    VIRTUAL.delete(prev);
+    S.chatDocs.delete(prev);
+  }
   if (prev) {
     emit('typing', { chatId: prev, uids: [], isTyping: false });
     emit('messages', { chatId: prev, reason: 'meta', messages: [], hasOlder: false, loadingOlder: false, pinned: [] });
@@ -1516,10 +1567,8 @@ async function openChat(chatId) {
     announceActive();
     return true;
   }
-
   const seq = ++T.openSeq;
   leaveChat(false);
-
   let view = viewOf(chatId);
   if (!view) {
     try {
@@ -1532,7 +1581,6 @@ async function openChat(chatId) {
     pushToast('danger', 'هذه المحادثة غير متاحة.');
     return false;
   }
-
   if (view.blocked && !S.blockedByMe.has(chatId)) {
     try {
       await ensureBlockOwner(chatId, S.chatDocs.get(chatId));
@@ -1540,7 +1588,6 @@ async function openChat(chatId) {
     if (seq !== T.openSeq) return false;
     view = viewOf(chatId) || view;
   }
-
   T.chatId = chatId;
   T.token += 1;
   const token = T.token;
@@ -1553,27 +1600,60 @@ async function openChat(chatId) {
   T.viewKey = '';
   if (view.otherUid) loadProfile(view.otherUid);
   S.active = { id: chatId, otherUid: view.otherUid };
-
   announceActive();
-  subscribeMessages(chatId, token);
-  subscribeTyping(chatId, token);
-  emitChatsNow(); // لتحديث الرؤية وغير المقروء للمحادثة المفتوحة
+  if (VIRTUAL.has(chatId)) {
+    // محادثة جديدة: لا رسائل بعد، ولا استماع قبل إنشاء المستند
+    emitMessages('init');
+  } else {
+    subscribeMessages(chatId, token);
+    subscribeTyping(chatId, token);
+  }
+  emitChatsNow();
   return true;
 }
 
-async function openDirect(otherUid) {
+/** يفتح محادثة جديدة محلياً فقط، دون أي كتابة في قاعدة البيانات. */
+function openPending(otherUid) {
+  const id = chatIdFor(S.uid, otherUid);
+  if (!S.chatDocs.has(id)) {
+    const [p0, p1] = [S.uid, otherUid].sort();
+    S.chatDocs.set(id, {
+      participants: [p0, p1],
+      status: CHAT_STATUS.PENDING,
+      requesterUid: S.uid,
+      requestSent: false,
+      readAt: {},
+      userPrefs: {},
+    });
+    VIRTUAL.add(id);
+  }
+  return openChat(id);
+}
+
+/** فتح محادثة مع مستخدم: الموجودة تُفتح، والجديدة تُفتح محلياً دون كتابة. */
+export async function openDirect(otherUid) {
   if (!S.uid) {
     pushToast('danger', 'سجّل الدخول أولاً.');
     return null;
   }
-  if (!otherUid || otherUid === S.uid) {
+  if (!otherUid || typeof otherUid !== 'string' || otherUid === S.uid) {
     pushToast('danger', 'لا يمكن فتح محادثة مع هذا الحساب.');
     return null;
   }
   try {
-    const res = await ensureChat(otherUid);
-    const id = res && res.id ? res.id : chatIdFor(S.uid, otherUid);
-    const ok = await openChat(id);
+    const id = chatIdFor(S.uid, otherUid);
+    let snap = null;
+    try {
+      snap = await getDoc(chatRef(id));
+    } catch (err) {
+      if (err?.code !== 'permission-denied') throw err;
+    }
+    if (snap && snap.exists()) {
+      S.chatDocs.set(id, snap.data(DATA_OPTS));
+      const ok = await openChat(id);
+      return ok ? id : null;
+    }
+    const ok = await openPending(otherUid);
     return ok ? id : null;
   } catch (err) {
     emit('error', toChatError(err, 'تعذر فتح المحادثة.'));
