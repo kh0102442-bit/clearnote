@@ -107,10 +107,19 @@
     max-height: min(58vh, 420px); overflow-y: auto;
   }
   .search-results .user-row { padding: 10px 6px; }
+  .search-label {
+    font-size: 11.5px; font-weight: 800; color: var(--text-muted);
+    padding: 8px 6px 4px;
+  }
   .search-msg {
     text-align: center; padding: 18px 12px;
     font-size: 13px; font-weight: 700; color: var(--text-muted);
   }
+  .search-results .u-sub {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0;
+  }
+  .search-results .u-sub .u-username { unicode-bidi: plaintext; }
+  .search-results .u-sub .badge { padding: 2px 8px; font-size: 10px; }
   /* ===== Cover & page ===== */
   .cover {
     height: 150px;
@@ -778,7 +787,7 @@ import {
   uploadAvatar, followUser, unfollowUser, checkIfFollowing,
   listenUserSubscriptions, listenUserDevices, getDeviceFingerprint, escapeHtml,
   requestVerification, checkPendingVerification,
-  updateUserProfile, getProfileHistory, canViewField, searchUsers,
+  updateUserProfile, getProfileHistory, canViewField, searchUsers, getSuggestedUsers,
   PRIVACY_OPTIONS, DEFAULT_PRIVACY, FIELD_LABELS_AR
 } from "./shared.js";
 import {
@@ -796,6 +805,10 @@ const VERIFICATION_PLANS = [
 ];
 const PRIVACY_LABELS = { public: 'عام', followers: 'المتابعون', private: 'أنا فقط' };
 const PRIVACY_ICONS = { public: 'fa-globe', followers: 'fa-user-friends', private: 'fa-lock' };
+const SEARCH_CAP = 20;
+const SUGGEST_COUNT = 2;
+const ROLE_LABELS = { founder: 'Founder', admin: 'Admin', doctor: 'Doctor', ta: 'TA', student: 'Student' };
+const ROLE_CLASSES = { founder: 'badge-founder', admin: 'badge-admin', doctor: 'badge-doctor', ta: 'badge-ta', student: 'badge-student' };
 let currentUser = null;
 let currentUserData = null;
 let profileUid = null;
@@ -1547,9 +1560,45 @@ window.submitVerificationRequest = async function() {
 /* ===== Search (profile page only) ===== */
 const SEARCH_MIN_CHARS = 2;
 const SEARCH_DEBOUNCE_MS = 300;
+function isVerifiedNow(u) {
+  if (!u || !u.isVerified) return false;
+  const until = toDate(u.verifiedUntil);
+  return !until || until > new Date();
+}
+function roleChipHTML(u) {
+  const key = u.badgeType || u.role || 'student';
+  const label = ROLE_LABELS[key] || ROLE_LABELS.student;
+  const cls = ROLE_CLASSES[key] || ROLE_CLASSES.student;
+  return `<span class="badge ${cls}">${label}</span>`;
+}
+function userRowHTML(u) {
+  const name = u.name || u.displayName || u.username || 'مستخدم';
+  const img = u.avatarUrl || u.photoURL;
+  const av = img
+    ? `<img src="${escapeHtml(getAvatarDisplayUrl(img, 80))}" alt="">`
+    : escapeHtml(String(name).charAt(0).toUpperCase());
+  const check = isVerifiedNow(u) ? ` <span class="verified-mark" title="موثق"><i class="fas fa-check-circle"></i></span>` : '';
+  const uname = u.username ? `<span class="u-username">@${escapeHtml(u.username)}</span>` : '';
+  return `
+    <div class="user-row" data-uid="${escapeHtml(u.id)}" role="link" tabindex="0">
+      <div class="u-av">${av}</div>
+      <div class="u-info">
+        <div class="u-name">${escapeHtml(name)}${check}</div>
+        <div class="u-sub">${uname}${roleChipHTML(u)}</div>
+      </div>
+    </div>`;
+}
+function renderUserList(list, title) {
+  const results = document.getElementById('searchResults');
+  results.hidden = false;
+  const head = title ? `<div class="search-label">${escapeHtml(title)}</div>` : '';
+  results.innerHTML = head + list.map(userRowHTML).join('');
+}
 function openSearch() {
   document.getElementById('searchBar').hidden = false;
-  document.getElementById('searchInput').focus();
+  const input = document.getElementById('searchInput');
+  input.focus();
+  if (!input.value.trim()) showSuggestions();
 }
 function closeSearch() {
   clearTimeout(searchTimer);
@@ -1566,17 +1615,29 @@ function setSearchMsg(text) {
   results.hidden = false;
   results.innerHTML = `<div class="search-msg">${escapeHtml(text)}</div>`;
 }
-function hideSearchResults() {
-  const results = document.getElementById('searchResults');
-  results.innerHTML = '';
-  results.hidden = true;
+/* Shows two random verified accounts (excluding the current user) when the box is empty. */
+async function showSuggestions() {
+  const seq = ++searchSeq;
+  setSearchMsg('جاري التحميل...');
+  try {
+    const list = await getSuggestedUsers(SUGGEST_COUNT, currentUser?.uid || '');
+    if (seq !== searchSeq) return;
+    if (!list || list.length === 0) {
+      setSearchMsg('لا توجد حسابات مقترحة حالياً');
+      return;
+    }
+    renderUserList(list.slice(0, SEARCH_CAP), 'حسابات موثقة مقترحة');
+  } catch (e) {
+    if (seq !== searchSeq) return;
+    console.error(e);
+    setSearchMsg('تعذّر تحميل المقترحات، تحقق من الاتصال');
+  }
 }
 function onSearchInput() {
   clearTimeout(searchTimer);
   const term = document.getElementById('searchInput').value.trim();
   if (!term) {
-    searchSeq++;
-    hideSearchResults();
+    showSuggestions();
     return;
   }
   if (term.length < SEARCH_MIN_CHARS) {
@@ -1590,38 +1651,19 @@ function onSearchInput() {
 async function runSearch(term) {
   const seq = ++searchSeq;
   try {
-    const list = await searchUsers(term, 20);
+    const list = await searchUsers(term, SEARCH_CAP, currentUser?.uid || '');
     if (seq !== searchSeq) return;
-    renderSearchResults((list || []).filter(u => u.id !== currentUser?.uid));
+    const filtered = (list || []).filter(u => u.id !== currentUser?.uid).slice(0, SEARCH_CAP);
+    if (filtered.length === 0) {
+      setSearchMsg('لا توجد نتائج');
+      return;
+    }
+    renderUserList(filtered, '');
   } catch (e) {
     if (seq !== searchSeq) return;
     console.error(e);
     setSearchMsg('تعذّر البحث، حاول مرة أخرى');
   }
-}
-function renderSearchResults(list) {
-  const results = document.getElementById('searchResults');
-  results.hidden = false;
-  if (list.length === 0) {
-    results.innerHTML = `<div class="search-msg">لا توجد نتائج</div>`;
-    return;
-  }
-  results.innerHTML = list.map(u => {
-    const name = u.name || u.displayName || u.username || 'مستخدم';
-    const img = u.avatarUrl || u.photoURL;
-    const av = img
-      ? `<img src="${escapeHtml(getAvatarDisplayUrl(img, 80))}" alt="">`
-      : escapeHtml(String(name).charAt(0).toUpperCase());
-    const uname = u.username ? `<div class="u-username">@${escapeHtml(u.username)}</div>` : '';
-    return `
-      <div class="user-row" data-uid="${escapeHtml(u.id)}" role="link" tabindex="0">
-        <div class="u-av">${av}</div>
-        <div class="u-info">
-          <div class="u-name">${escapeHtml(name)}</div>
-          ${uname}
-        </div>
-      </div>`;
-  }).join('');
 }
 /* ===== Logout ===== */
 window.doLogout = async function() {
