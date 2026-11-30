@@ -552,7 +552,7 @@ export async function acceptRequest(chatId) {
   if (!(d.status === CHAT_STATUS.PENDING && d.requesterUid && d.requesterUid !== uid)) {
     throw new ChatError('invalid', 'لا يوجد طلب محادثة للقبول');
   }
-  await run(() => updateDoc(chatRef(chatId), { status: CHAT_STATUS.ACTIVE }), 'تعذّر قبول الطلب');
+  await run(() => updateDoc(chatRef(chatId), { status: CHAT_STATUS.ACTIVE, acceptedAt: serverTimestamp() }), 'تعذّر قبول الطلب');
   patchChatDoc(chatId, { status: CHAT_STATUS.ACTIVE });
   emitChatsNow();
   emit('toast', { type: 'success', text: 'تم قبول المحادثة' });
