@@ -231,12 +231,15 @@ function loadProfile(uid) {
       S.profiles.set(uid, prof);
       return prof;
     })
-    .catch(() => {
-      const fallback = normalizeProfile(uid, {});
-      S.profiles.set(uid, fallback);
-      return fallback;
+    .catch((err) => {
+      console.warn('[ChatCore] تعذّر تحميل ملف المستخدم', err);
+      return normalizeProfile(uid, {}); // لا نخزّن الفشل، فتُعاد المحاولة لاحقاً
     })
-    .finally(() => S.profileLoads.delete(uid));
+    .finally(() => S.profileLoads.delete(uid))
+    .then((prof) => {
+      if (S.active && S.active.otherUid === uid) announceActive(); // تحديث العنوان عند وصول البيانات
+      return prof;
+    });
   S.profileLoads.set(uid, p);
   return p;
 }
@@ -1548,6 +1551,7 @@ async function openChat(chatId) {
   T.server = new Map();
   T.pending = new Map();
   T.viewKey = '';
+  if (view.otherUid) loadProfile(view.otherUid);
   S.active = { id: chatId, otherUid: view.otherUid };
 
   announceActive();
