@@ -1305,7 +1305,59 @@ export async function searchUsersByName(queryText, max = 20) {
   return snap.docs.map(d => ({ id: d.id, ...d.data() }));
 }
 
+// ============================================================
+// البحث عن المستخدمين والمقترحات (الحد الأقصى 20 نتيجة)
+// ============================================================
+const PRIORITY_ROLES = ['doctor', 'ta', 'admin'];
+const SUGGEST_TTL_MS = 5 * 60 * 1000;
+let suggestPool = { at: 0, priority: [], verified: [] };
+
+const isVerifiedUser = (u) => (u.isVerified === true ? 1 : 0);
+const isPriorityUser = (u) => (PRIORITY_ROLES.includes(u.role) ? 1 : 0);
+
+function shuffleList(list) {
+  const a = list.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+async function loadSuggestPool() {
+  if (suggestPool.at && Date.now() - suggestPool.at < SUGGEST_TTL_MS) return suggestPool;
+  const col = collection(db, 'users');
+  const [prioSnap, verSnap] = await Promise.all([
+    getDocs(query(col,
+      where('isVerified', '==', true),
+      where('role', 'in', PRIORITY_ROLES),
+      limit(30))),
+    getDocs(query(col,
+      where('isVerified', '==', true),
+      limit(30)))
+  ]);
+  suggestPool = {
+    at: Date.now(),
+    priority: prioSnap.docs.map((d) => ({ ...d.data(), id: d.id })),
+    verified: verSnap.docs.map((d) => ({ ...d.data(), id: d.id }))
+  };
+  return suggestPool;
+}
+
+// حسابات مقترحة عشوائياً لخانة البحث الفارغة:
+// الأدوار ذات الأولوية أولاً، ثم بقية الموثّقين
+export async function getSuggestedUsers(count = 2, excludeUid = '') {
+  const want = Math.min(Math.max(Number(count) || 2, 1), 20);
+  const pool = await loadSuggestPool();
+  const prio = shuffleList(pool.priority).filter((u) => u.id !== excludeUid);
+  const prioIds = new Set(prio.map((u) => u.id));
+  const rest = shuffleList(pool.verified)
+    .filter((u) => u.id !== excludeUid && !prioIds.has(u.id));
+  return [...prio, ...rest].slice(0, want);
+}
+
 export async function searchUsers(queryText, max = 20) {
+  const cap = Math.min(Math.max(Number(max) || 20, 1), 20);
   const raw = String(queryText || '').trim();
   if (raw.length < 2) return [];
   const lower = raw.toLowerCase();
@@ -1315,7 +1367,7 @@ export async function searchUsers(queryText, max = 20) {
   const col = collection(db, 'users');
   const uniq = (arr) => [...new Set(arr.filter(Boolean))];
   const prefix = (field, value) => query(
-    col, where(field, '>=', value), where(field, '<=', value + '\uf8ff'), limit(max)
+    col, where(field, '>=', value), where(field, '<=', value + '\uf8ff'), limit(cap)
   );
   const isEmail = raw.includes('@') && !raw.startsWith('@');
   const isPhone = !isEmail && digits.length >= 6 && /^[+\d\s\-()]+$/.test(raw);
@@ -1325,20 +1377,20 @@ export async function searchUsers(queryText, max = 20) {
   const tasks = [];
   if (isEmail) {
     const vals = uniq([raw, lower]);
-    tasks.push({ kind: 'email', q: query(col, where('email', 'in', vals), limit(max)) });
-    tasks.push({ kind: 'uniEmail', q: query(col, where('uniEmail', 'in', vals), limit(max)) });
+    tasks.push({ kind: 'email', q: query(col, where('email', 'in', vals), limit(cap)) });
+    tasks.push({ kind: 'uniEmail', q: query(col, where('uniEmail', 'in', vals), limit(cap)) });
   } else if (isPhone) {
     const local = digits.startsWith('20') && digits.length >= 12
       ? digits.slice(2)
       : digits.replace(/^0+/, '');
     const variants = uniq([digits, `0${local}`, `20${local}`]);
-    tasks.push({ kind: 'phone', q: query(col, where('phone', 'in', uniq([raw, ...variants])), limit(max)) });
-    tasks.push({ kind: 'phone', q: query(col, where('digits', 'in', variants), limit(max)) });
+    tasks.push({ kind: 'phone', q: query(col, where('phone', 'in', uniq([raw, ...variants])), limit(cap)) });
+    tasks.push({ kind: 'phone', q: query(col, where('digits', 'in', variants), limit(cap)) });
   } else {
     tasks.push({ kind: 'name', q: prefix('name', raw) });
     tasks.push({ kind: 'name', q: prefix('nameLower', lower) });
-    tasks.push({ kind: 'name', q: query(col, where('lower', 'in', [lower]), limit(max)) });
-    tasks.push({ kind: 'name', q: query(col, where('term', 'in', uniq([raw, lower])), limit(max)) });
+    tasks.push({ kind: 'name', q: query(col, where('lower', 'in', [lower]), limit(cap)) });
+    tasks.push({ kind: 'name', q: query(col, where('term', 'in', uniq([raw, lower])), limit(cap)) });
     tasks.push({ kind: 'username', q: prefix('username', handle) });
     tasks.push({ kind: 'username', q: prefix('usernameLower', handleLower) });
   }
@@ -1375,14 +1427,16 @@ export async function searchUsers(queryText, max = 20) {
   });
   if (okCount === 0 && firstError) throw firstError;
 
+  // الترتيب: الأدق مطابقةً أولاً، ثم الموثّقون، ثم أدوار الأولوية، ثم الاسم
   return [...found.values()]
     .sort((a, b) =>
       b.score - a.score ||
+      (isVerifiedUser(b.user) - isVerifiedUser(a.user)) ||
+      (isPriorityUser(b.user) - isPriorityUser(a.user)) ||
       String(a.user.name || '').localeCompare(String(b.user.name || ''), 'ar'))
-    .slice(0, max)
+    .slice(0, cap)
     .map((x) => x.user);
 }
-
 export async function searchConversationsByName(queryText, max = 20) {
   if (!queryText || queryText.length < 2) return [];
   const snap = await getDocs(query(
