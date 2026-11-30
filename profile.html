@@ -38,6 +38,7 @@
     --head: 'El Messiri', 'Cairo', sans-serif;
   }
   *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html { -webkit-text-size-adjust: 100%; }
   body {
     margin: 0;
@@ -49,17 +50,20 @@
     -webkit-tap-highlight-color: transparent;
   }
   button { font-family: inherit; }
-
   /* ===== Top bar ===== */
   .topbar {
     position: sticky; top: 0; z-index: 50;
     height: 56px;
-    display: flex; align-items: center; justify-content: space-between;
+    display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 8px;
     padding: 0 14px;
     background: var(--navy); color: #fff;
     box-shadow: 0 2px 10px rgba(21, 39, 65, 0.18);
   }
-  .topbar-title { font-family: var(--head); font-weight: 600; font-size: 16px; }
+  .topbar-title {
+    font-family: var(--head); font-weight: 600; font-size: 16px;
+    text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .topbar-actions { display: flex; gap: 6px; }
   .ibtn {
     width: 40px; height: 40px; border-radius: 12px; border: 0;
     background: rgba(255, 255, 255, 0.1); color: #fff; font-size: 16px;
@@ -68,7 +72,45 @@
   }
   .ibtn:hover { background: rgba(255, 255, 255, 0.18); }
   .ibtn:active { transform: scale(0.95); }
-
+  /* ===== Search bar (profile only) ===== */
+  .search-bar {
+    position: sticky; top: 56px; z-index: 45;
+    background: var(--bg);
+    padding: 10px 14px 12px;
+    box-shadow: 0 8px 18px rgba(21, 39, 65, 0.08);
+  }
+  .search-field { position: relative; display: flex; align-items: center; gap: 8px; }
+  .search-field .sf-ico {
+    position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+    color: var(--text-light); font-size: 14px; pointer-events: none;
+  }
+  .search-field input {
+    flex: 1; min-width: 0; height: 46px;
+    padding: 0 42px 0 14px;
+    border: 1.5px solid var(--line); border-radius: 12px;
+    background: #fff; color: var(--text);
+    font-family: inherit; font-size: 16px;
+    transition: border-color 0.15s;
+  }
+  .search-field input:focus { outline: none; border-color: var(--navy2); }
+  .search-close {
+    width: 46px; height: 46px; flex-shrink: 0; border-radius: 12px;
+    border: 1px solid var(--line); background: #fff; color: var(--navy);
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+  }
+  .search-close:hover { background: var(--soft); }
+  .search-results {
+    margin-top: 8px; padding: 4px 8px;
+    background: #fff; border: 1px solid var(--line); border-radius: 14px;
+    box-shadow: var(--sh-sm);
+    max-height: min(58vh, 420px); overflow-y: auto;
+  }
+  .search-results .user-row { padding: 10px 6px; }
+  .search-msg {
+    text-align: center; padding: 18px 12px;
+    font-size: 13px; font-weight: 700; color: var(--text-muted);
+  }
   /* ===== Cover & page ===== */
   .cover {
     height: 150px;
@@ -88,7 +130,6 @@
     position: relative;
     z-index: 2;
   }
-
   /* ===== Profile card ===== */
   .profile-card {
     background: var(--card);
@@ -129,7 +170,6 @@
     margin-bottom: 8px; unicode-bidi: plaintext;
   }
   .hero-badges { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-
   .badge {
     display: inline-flex; align-items: center; gap: 5px;
     padding: 3px 10px; border-radius: 20px;
@@ -141,7 +181,6 @@
   .badge-ta { background: linear-gradient(135deg, #0d47a1, #1976d2); color: #fff; }
   .badge-student { background: linear-gradient(135deg, #37474f, #546e7a); color: #fff; }
   .verified-mark { display: inline-flex; align-items: center; color: #1da1f2; font-size: 16px; }
-
   .verify-pill {
     display: inline-flex; align-items: center; gap: 5px;
     padding: 3px 10px; border-radius: 20px;
@@ -153,13 +192,11 @@
   }
   .verify-pill:hover { background: #d6e9ff; }
   .verify-pill.pending { background: var(--amber-bg); color: var(--amber); border-color: #f1d89a; cursor: default; }
-
   .bio-text { color: var(--text); font-size: 14px; line-height: 1.75; margin: 16px 0 0; white-space: pre-line; word-break: break-word; }
   .bio-empty { color: var(--text-light); font-style: italic; }
   .meta-info { display: flex; gap: 8px 16px; flex-wrap: wrap; color: var(--text-muted); font-size: 12.5px; margin-top: 10px; }
   .meta-info span { display: inline-flex; align-items: center; gap: 6px; }
   .meta-info i { color: var(--accent); font-size: 12px; }
-
   /* ===== Actions ===== */
   .actions { display: flex; gap: 8px; margin-top: 16px; }
   .btn {
@@ -177,7 +214,6 @@
   .btn-outline { background: #fff; color: var(--navy); border-color: var(--line); }
   .btn-outline:hover { background: var(--soft); }
   .btn-share { flex: 0 0 auto; padding: 0 16px; }
-
   /* ===== Stats ===== */
   .stats {
     display: grid; grid-template-columns: repeat(3, 1fr);
@@ -195,7 +231,6 @@
   .stat-cell:first-child:hover { background: none; }
   .stat-cell b { display: block; font-size: 20px; font-weight: 800; color: var(--navy); font-family: var(--head); line-height: 1.2; }
   .stat-cell span { font-size: 12px; color: var(--text-muted); font-weight: 700; }
-
   /* ===== Tabs ===== */
   .tabs-bar {
     display: flex; gap: 4px; margin-top: 16px;
@@ -215,7 +250,6 @@
   .tab-pane { display: none; margin-top: 14px; }
   .tab-pane.active { display: block; animation: fadeIn 0.2s ease; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-
   .empty-block {
     text-align: center; padding: 44px 20px; color: var(--text-muted);
     background: var(--card); border: 1px solid var(--line); border-radius: 16px;
@@ -223,7 +257,6 @@
   .empty-block i { font-size: 40px; color: var(--line); display: block; margin-bottom: 12px; }
   .empty-block h3 { margin: 0 0 4px; font-size: 15px; color: var(--navy); }
   .empty-block p { margin: 0; font-size: 13px; }
-
   /* ===== About ===== */
   .info-card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 6px 18px; }
   .info-card h4 {
@@ -252,7 +285,6 @@
   .privacy-btn.public { color: #1f6b45; border-color: #c9e6d1; }
   .privacy-btn.followers { color: #0d47a1; border-color: #b6c9f0; }
   .privacy-btn.private { color: #7b1818; border-color: #f0c6c6; }
-
   .history-cta {
     display: flex; align-items: center; justify-content: center; gap: 8px;
     width: 100%; height: 46px; margin-top: 12px;
@@ -262,7 +294,6 @@
     transition: background 0.15s, border-color 0.15s;
   }
   .history-cta:hover { border-color: var(--navy); background: var(--soft); }
-
   /* ===== Subscriptions ===== */
   .sub-card {
     background: var(--card); border: 1px solid var(--line); border-radius: 16px;
@@ -279,7 +310,6 @@
   .sub-card-meta span { display: inline-flex; align-items: center; gap: 5px; }
   .sub-card-meta i { color: var(--accent); font-size: 11px; }
   .sub-card-arrow { margin-top: 10px; font-size: 12px; color: var(--navy); font-weight: 800; display: flex; align-items: center; gap: 6px; }
-
   /* ===== Devices ===== */
   .device-item { background: var(--soft); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; }
   .device-item .ua { font-size: 11.5px; color: var(--text-muted); direction: ltr; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 6px; }
@@ -289,7 +319,6 @@
   .device-item .st.blocked { color: var(--red); }
   .device-item.this-device { border-color: #9fd3b2; background: var(--green-bg); }
   .device-item .primary-badge { display: inline-block; background: linear-gradient(135deg, #d4af37, #c9a44a); color: #4a2f0a; font-size: 9.5px; padding: 2px 8px; border-radius: 10px; font-weight: 800; margin-left: 6px; }
-
   /* ===== Help section ===== */
   .help { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
   .help-tile {
@@ -309,7 +338,6 @@
   .help-txt b { font-size: 13.5px; color: var(--navy); font-weight: 800; }
   .help-txt small { font-size: 11.5px; color: var(--text-muted); line-height: 1.5; }
   .help-go { color: var(--text-light); font-size: 12px; flex-shrink: 0; }
-
   /* ===== Modals ===== */
   .modal-overlay {
     position: fixed; inset: 0; background: rgba(12, 22, 38, 0.55);
@@ -370,7 +398,6 @@
   .setting .s-text i { color: var(--accent); width: 20px; text-align: center; }
   .setting .s-go { color: var(--text-light); font-size: 12px; }
   .modal-close-btn { width: 100%; margin-top: 10px; }
-
   .avatar-preview-wrap { display: flex; justify-content: center; margin-bottom: 16px; position: relative; }
   .avatar-preview {
     width: 100px; height: 100px; border-radius: 50%;
@@ -386,7 +413,6 @@
     top: 0; left: 50%; transform: translateX(-50%);
   }
   .avatar-progress.show { display: flex; }
-
   /* ===== Lists & history ===== */
   .user-row { display: flex; align-items: center; gap: 12px; padding: 10px 4px; border-bottom: 1px solid var(--line-soft); cursor: pointer; border-radius: 10px; transition: background 0.15s; }
   .user-row:hover { background: var(--soft); }
@@ -401,14 +427,12 @@
   .user-row .u-info { flex: 1; min-width: 0; }
   .user-row .u-name { font-weight: 800; color: var(--navy); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .user-row .u-username { font-size: 12px; color: var(--text-muted); }
-
   .history-item { background: var(--soft); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; }
   .history-item .hi-field { font-weight: 800; color: var(--navy); font-size: 13px; margin-bottom: 6px; }
   .history-item .hi-change { font-size: 12px; line-height: 1.7; word-break: break-word; }
   .history-item .hi-old { color: var(--red); text-decoration: line-through; opacity: 0.75; }
   .history-item .hi-new { color: var(--green); font-weight: 700; }
   .history-item .hi-time { font-size: 10.5px; color: var(--text-light); margin-top: 6px; }
-
   /* ===== Verification ===== */
   .verify-info-panel {
     background: linear-gradient(135deg, #e7f5ff, #f0f9ff); border: 1px solid #b6e0fe;
@@ -421,7 +445,6 @@
   }
   .verify-info-panel .vi-body h4 { margin: 0 0 4px; color: #0d47a1; font-size: 13.5px; font-weight: 800; }
   .verify-info-panel .vi-body ul { margin: 0; padding: 0 16px 0 0; font-size: 12px; color: #1565c0; line-height: 1.8; }
-
   .carousel-wrapper { position: relative; }
   .plan-carousel {
     display: flex; gap: 10px; overflow-x: auto;
@@ -486,7 +509,6 @@
     display: inline-block; background: var(--navy); color: #fff; padding: 8px 14px; border-radius: 10px;
     font-family: Consolas, monospace; font-size: 15px; font-weight: 800; letter-spacing: 1px; margin: 8px 0; direction: ltr;
   }
-
   /* ===== Privacy options ===== */
   .privacy-option {
     display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 12px;
@@ -504,7 +526,6 @@
   .privacy-option .po-sub { font-size: 11.5px; color: var(--text-muted); }
   .privacy-option .po-check { font-size: 16px; color: #1da1f2; display: none; }
   .privacy-option.active .po-check { display: block; }
-
   /* ===== Bottom nav ===== */
   .bottom-nav {
     position: fixed; bottom: 0; left: 0; right: 0; height: 64px; z-index: 100;
@@ -522,7 +543,6 @@
     content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
     width: 28px; height: 3px; background: var(--gold); border-radius: 0 0 3px 3px;
   }
-
   @media (max-width: 420px) {
     .avatar { width: 88px; height: 88px; font-size: 32px; }
     .avatar-wrap { margin-top: -36px; }
@@ -535,15 +555,23 @@
 </style>
 </head>
 <body>
-
 <header class="topbar">
   <button class="ibtn" onclick="window.location.href='app.html'" aria-label="رجوع"><i class="fas fa-arrow-right"></i></button>
   <div class="topbar-title">الملف الشخصي</div>
-  <button class="ibtn" id="settingsBtn" onclick="openSettings()" aria-label="الإعدادات" style="display:none;"><i class="fas fa-cog"></i></button>
+  <div class="topbar-actions">
+    <button class="ibtn" id="searchBtn" type="button" aria-label="بحث عن أشخاص" aria-controls="searchBar"><i class="fas fa-search"></i></button>
+    <button class="ibtn" id="settingsBtn" onclick="openSettings()" aria-label="الإعدادات" style="display:none;"><i class="fas fa-cog"></i></button>
+  </div>
 </header>
-
+<div class="search-bar" id="searchBar" hidden>
+  <div class="search-field">
+    <i class="fas fa-search sf-ico"></i>
+    <input type="search" id="searchInput" placeholder="ابحث بالاسم أو اسم المستخدم" autocomplete="off" aria-label="بحث عن أشخاص">
+    <button class="search-close" type="button" id="searchCloseBtn" aria-label="إغلاق البحث"><i class="fas fa-times"></i></button>
+  </div>
+  <div class="search-results" id="searchResults" hidden></div>
+</div>
 <div class="cover"></div>
-
 <main class="page">
   <section class="profile-card">
     <div class="hero">
@@ -560,30 +588,24 @@
         </div>
       </div>
     </div>
-
     <p class="bio-text" id="profileBio"></p>
     <div class="meta-info" id="profileMeta"></div>
-
     <div class="actions" id="actionsRow"></div>
-
     <div class="stats">
       <div class="stat-cell"><b id="postsCount">0</b><span>منشور</span></div>
       <button class="stat-cell" type="button" onclick="openList('followers')"><b id="followersCount">0</b><span>متابع</span></button>
       <button class="stat-cell" type="button" onclick="openList('following')"><b id="followingCount">0</b><span>يتابع</span></button>
     </div>
   </section>
-
   <nav class="tabs-bar">
     <button class="tab-btn active" data-tab="posts" onclick="switchTab('posts')">المنشورات</button>
     <button class="tab-btn" data-tab="about" onclick="switchTab('about')">البيانات</button>
     <button class="tab-btn" data-tab="subs" onclick="switchTab('subs')" id="subsTabBtn" style="display:none;">الاشتراكات</button>
     <button class="tab-btn" data-tab="devices" onclick="switchTab('devices')" id="devicesTabBtn" style="display:none;">الأجهزة</button>
   </nav>
-
   <div class="tab-pane active" id="pane-posts">
     <div class="empty-block"><i class="fas fa-newspaper"></i><h3>لا توجد منشورات بعد</h3><p>المنشورات قريباً إن شاء الله</p></div>
   </div>
-
   <div class="tab-pane" id="pane-about">
     <div class="info-card">
       <h4><i class="fas fa-id-card"></i> البيانات الشخصية</h4>
@@ -593,10 +615,8 @@
       <i class="fas fa-history"></i> عرض سجل التعديلات
     </button>
   </div>
-
   <div class="tab-pane" id="pane-subs"><div id="subsListContainer"></div></div>
   <div class="tab-pane" id="pane-devices"><div id="devicesListContainer"></div></div>
-
   <section class="help" aria-label="حول ومساعدة">
     <a class="help-tile" href="about.html">
       <span class="help-ico"><i class="fas fa-info"></i></span>
@@ -610,7 +630,6 @@
     </a>
   </section>
 </main>
-
 <nav class="bottom-nav">
   <a href="app.html"><i class="fas fa-home"></i><span>الرئيسية</span></a>
   <a href="app.html?view=content"><i class="fas fa-book-open"></i><span>المحتوى</span></a>
@@ -618,7 +637,6 @@
   <a href="app.html?view=pomodoro"><i class="fas fa-clock"></i><span>بومودورو</span></a>
   <a href="profile.html" class="active"><i class="fas fa-user"></i><span>حسابي</span></a>
 </nav>
-
 <!-- Settings -->
 <div class="modal-overlay" id="settingsModal">
   <div class="modal-box">
@@ -633,7 +651,6 @@
     <button class="btn-cancel modal-close-btn" onclick="closeModal('settingsModal')">إغلاق</button>
   </div>
 </div>
-
 <!-- Edit profile -->
 <div class="modal-overlay" id="editProfileModal">
   <div class="modal-box">
@@ -664,7 +681,6 @@
     </div>
   </div>
 </div>
-
 <!-- Password -->
 <div class="modal-overlay" id="passwordModal">
   <div class="modal-box">
@@ -678,7 +694,6 @@
     </div>
   </div>
 </div>
-
 <!-- Followers / following -->
 <div class="modal-overlay" id="listModal">
   <div class="modal-box">
@@ -687,7 +702,6 @@
     <button class="btn-cancel modal-close-btn" onclick="closeModal('listModal')">إغلاق</button>
   </div>
 </div>
-
 <!-- Privacy -->
 <div class="modal-overlay" id="privacyModal">
   <div class="modal-box">
@@ -696,7 +710,6 @@
     <button class="btn-cancel modal-close-btn" onclick="closeModal('privacyModal')">إلغاء</button>
   </div>
 </div>
-
 <!-- History -->
 <div class="modal-overlay" id="historyModal">
   <div class="modal-box">
@@ -705,7 +718,6 @@
     <button class="btn-cancel modal-close-btn" onclick="closeModal('historyModal')">إغلاق</button>
   </div>
 </div>
-
 <!-- Verification: free (Doctor / TA) -->
 <div class="modal-overlay" id="verificationRoleModal">
   <div class="modal-box">
@@ -713,7 +725,6 @@
     <div id="verificationRoleContent"></div>
   </div>
 </div>
-
 <!-- Verification: plans -->
 <div class="modal-overlay" id="verificationPlansModal">
   <div class="modal-box">
@@ -743,7 +754,6 @@
     </div>
   </div>
 </div>
-
 <!-- Verification: payment -->
 <div class="modal-overlay" id="verificationPaymentModal">
   <div class="modal-box">
@@ -762,14 +772,13 @@
     </div>
   </div>
 </div>
-
 <script type="module">
 import {
   db, onAuth, goTo, showToast, signOutUser, getUserData,
   uploadAvatar, followUser, unfollowUser, checkIfFollowing,
   listenUserSubscriptions, listenUserDevices, getDeviceFingerprint, escapeHtml,
   requestVerification, checkPendingVerification,
-  updateUserProfile, getProfileHistory, canViewField,
+  updateUserProfile, getProfileHistory, canViewField, searchUsers,
   PRIVACY_OPTIONS, DEFAULT_PRIVACY, FIELD_LABELS_AR
 } from "./shared.js";
 import {
@@ -779,7 +788,6 @@ import {
 import {
   updatePassword, reauthenticateWithCredential, EmailAuthProvider
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-
 const VERIFICATION_PLANS = [
   { id: 'monthly', name: 'شهري', price: 60, days: 30, perMonth: 60, save: null, popular: false },
   { id: '3months', name: '3 شهور', price: 150, days: 90, perMonth: 50, save: 'وفّر 30ج', popular: false },
@@ -788,7 +796,6 @@ const VERIFICATION_PLANS = [
 ];
 const PRIVACY_LABELS = { public: 'عام', followers: 'المتابعون', private: 'أنا فقط' };
 const PRIVACY_ICONS = { public: 'fa-globe', followers: 'fa-user-friends', private: 'fa-lock' };
-
 let currentUser = null;
 let currentUserData = null;
 let profileUid = null;
@@ -805,8 +812,10 @@ let hasPendingVerification = false;
 let selectedPlan = null;
 let contentTree = [];
 let carouselInitialized = false;
-
-/* ===== Init ===== */
+let messageBusy = false;
+let searchTimer = null;
+let searchSeq = 0;
+  /* ===== Init ===== */
 onAuth(async (user, userData) => {
   if (!user) { goTo('index.html'); return; }
   currentUser = user;
@@ -835,12 +844,10 @@ onAuth(async (user, userData) => {
     showToast('حدث خطأ في التحميل', 'error');
   }
 });
-
 function toDate(v) {
   try { if (!v) return null; return v.toDate ? v.toDate() : new Date(v); }
   catch { return null; }
 }
-
 function getAvatarDisplayUrl(url, size = 200) {
   if (!url) return null;
   if (url.includes('res.cloudinary.com') && url.includes('/upload/')) {
@@ -848,7 +855,6 @@ function getAvatarDisplayUrl(url, size = 200) {
   }
   return url;
 }
-
 async function copyText(text) {
   try {
     await navigator.clipboard.writeText(text);
@@ -866,7 +872,6 @@ async function copyText(text) {
     return ok;
   }
 }
-
 function renderAll() {
   if (!profileData) return;
   renderAvatar();
@@ -879,7 +884,6 @@ function renderAll() {
   renderTabs();
   renderAboutFields();
 }
-
 function renderAvatar() {
   const av = document.getElementById('avatar');
   const editBtn = document.getElementById('avatarEditBtn');
@@ -890,7 +894,6 @@ function renderAvatar() {
     document.getElementById('settingsBtn').style.display = 'flex';
   }
 }
-
 function getBadgeHTML(u) {
   if (!u) return '';
   const bt = u.badgeType || (u.role === 'admin' ? 'admin' : u.role === 'ta' ? 'ta' : u.role === 'doctor' ? 'doctor' : 'student');
@@ -910,9 +913,7 @@ function getBadgeHTML(u) {
   if (verified) html += ` <span class="verified-mark" title="موثق"><i class="fas fa-check-circle"></i></span>`;
   return html;
 }
-
 function renderBadge() { document.getElementById('profileBadge').innerHTML = getBadgeHTML(profileData); }
-
 function renderVerifyPill() {
   const el = document.getElementById('verifyPill');
   if (!el) return;
@@ -927,7 +928,6 @@ function renderVerifyPill() {
     el.innerHTML = `<span class="verify-pill" onclick="openVerification()"><i class="fas fa-shield-alt"></i> احصل على التوثيق</span>`;
   }
 }
-
 function renderBasicInfo() {
   document.getElementById('profileName').textContent = profileData?.name || 'بدون اسم';
   document.getElementById('profileUsername').textContent = profileData?.username ? '@' + profileData.username : '';
@@ -940,7 +940,6 @@ function renderBasicInfo() {
     bioEl.classList.add('bio-empty');
   }
 }
-
 function renderMeta() {
   const meta = document.getElementById('profileMeta');
   const items = [];
@@ -951,7 +950,6 @@ function renderMeta() {
   if (created) items.push(`<span><i class="fas fa-calendar"></i> انضم ${created.toLocaleDateString('ar-EG', { month: 'short', year: 'numeric' })}</span>`);
   meta.innerHTML = items.join('');
 }
-
 function renderActions() {
   const el = document.getElementById('actionsRow');
   if (isMyProfile) {
@@ -963,17 +961,15 @@ function renderActions() {
   }
   el.innerHTML = `
     <button class="btn ${isFollowing ? 'btn-following' : 'btn-follow'}" onclick="toggleFollow()"><i class="fas fa-${isFollowing ? 'user-check' : 'user-plus'}"></i> ${isFollowing ? 'متابَع' : 'متابعة'}</button>
-    <button class="btn btn-outline" onclick="openMessage()"><i class="fas fa-comment"></i> مراسلة</button>
+    <button class="btn btn-outline" id="messageBtn" onclick="openMessage()"><i class="fas fa-comment"></i> مراسلة</button>
     <button class="btn btn-outline btn-share" onclick="shareProfile()" aria-label="مشاركة الملف"><i class="fas fa-share-alt"></i> مشاركة</button>
   `;
 }
-
 function renderStats() {
   document.getElementById('postsCount').textContent = profileData?.postsCount || 0;
   document.getElementById('followersCount').textContent = profileData?.followersCount || 0;
   document.getElementById('followingCount').textContent = profileData?.followingCount || 0;
 }
-
 function renderTabs() {
   if (isMyProfile) {
     document.getElementById('subsTabBtn').style.display = 'inline-block';
@@ -981,7 +977,6 @@ function renderTabs() {
     document.getElementById('historyBtn').style.display = 'flex';
   }
 }
-
 /* ===== About tab ===== */
 function renderAboutFields() {
   const container = document.getElementById('fieldsContainer');
@@ -1039,7 +1034,6 @@ function renderAboutFields() {
   });
   container.innerHTML = html;
 }
-
 function fieldRow(f, value, extraClass, privacyBtn = '', mono = false) {
   return `
     <div class="field-row">
@@ -1050,12 +1044,10 @@ function fieldRow(f, value, extraClass, privacyBtn = '', mono = false) {
     </div>
   `;
 }
-
 function getPrivacyButton(field) {
   const priv = profileData.privacy?.[field] || DEFAULT_PRIVACY[field] || 'public';
   return `<button class="privacy-btn ${priv}" onclick="openPrivacyModal('${field}')" title="من يرى ${FIELD_LABELS_AR[field] || field}؟" aria-label="خصوصية ${FIELD_LABELS_AR[field] || field}"><i class="fas ${PRIVACY_ICONS[priv]}"></i></button>`;
 }
-
 window.openPrivacyModal = function(field) {
   const priv = profileData.privacy?.[field] || DEFAULT_PRIVACY[field] || 'public';
   document.getElementById('privacyTitle').textContent = `من يرى ${FIELD_LABELS_AR[field] || field}؟`;
@@ -1075,7 +1067,6 @@ window.openPrivacyModal = function(field) {
   document.getElementById('privacyModal').dataset.field = field;
   document.getElementById('privacyModal').classList.add('active');
 };
-
 window.setPrivacy = async function(field, opt) {
   try {
     const newPrivacy = { ...(profileData.privacy || {}), [field]: opt };
@@ -1089,7 +1080,6 @@ window.setPrivacy = async function(field, opt) {
     showToast('حدث خطأ', 'error');
   }
 };
-
 window.switchTab = function(tab) {
   if ((tab === 'subs' || tab === 'devices') && !isMyProfile) return;
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
@@ -1097,7 +1087,6 @@ window.switchTab = function(tab) {
   const pane = document.getElementById('pane-' + tab);
   if (pane) pane.classList.add('active');
 };
-
 async function loadSubsAndDevices() {
   try {
     subsUnsub = listenUserSubscriptions(currentUser.uid, (subs) => { userSubs = subs; renderSubs(); });
@@ -1115,10 +1104,8 @@ async function loadSubsAndDevices() {
     renderSubs();
   } catch (e) { console.warn('content_tree load failed:', e); }
 }
-
 function findNodeById(id) { return contentTree.find(n => n.id === id); }
 function countLessonsInSubject(subjectId) { return contentTree.filter(n => n.parentId === subjectId && n.type && !n.type.startsWith('module_')).length; }
-
 function renderSubs() {
   const c = document.getElementById('subsListContainer');
   if (!c) return;
@@ -1154,9 +1141,7 @@ function renderSubs() {
       </div>`;
   }).join('');
 }
-
 window.openSubject = function(subjectId) { window.location.href = `app.html?subject=${encodeURIComponent(subjectId)}`; };
-
 function renderDevices() {
   const c = document.getElementById('devicesListContainer');
   if (!c) return;
@@ -1173,7 +1158,6 @@ function renderDevices() {
     return `<div class="device-item ${isThis ? 'this-device' : ''}"><div class="ua">${escapeHtml(d.userAgent || '')}</div><div class="st ${cls}">${primaryBadge}${st}${isThis ? ' — الحالي' : ''}</div></div>`;
   }).join('');
 }
-
 /* ===== Actions ===== */
 window.toggleFollow = async function() {
   if (isMyProfile) return;
@@ -1192,24 +1176,30 @@ window.toggleFollow = async function() {
     renderActions(); renderStats(); renderAboutFields();
   } catch (e) { console.error(e); showToast('حدث خطأ', 'error'); }
 };
-
-/* Opens the existing conversation only. No message request is created here;
-   the request is created by the chat page when the first message is sent. */
+/* Opens the existing conversation if it exists. Never writes to the database.
+   The conversation is created by the chat page only when the first message is sent. */
 window.openMessage = async function() {
-  if (!profileUid || isMyProfile) return;
+  if (!currentUser || !profileUid || isMyProfile || messageBusy) return;
+  messageBusy = true;
+  const btn = document.getElementById('messageBtn');
+  if (btn) btn.disabled = true;
   try {
-    const snap = await getDocs(query(collection(db, 'chats'), where('memberUids', 'array-contains', currentUser.uid)));
-    const existing = snap.docs.find(d => Array.isArray(d.data().memberUids) && d.data().memberUids.includes(profileUid));
-    if (existing) {
-      window.location.href = `chat.html?chat=${encodeURIComponent(existing.id)}`;
-      return;
+    const chatId = [currentUser.uid, profileUid].sort().join('_');
+    let exists = false;
+    try {
+      const snap = await getDoc(doc(db, 'chats', chatId));
+      exists = snap.exists();
+    } catch (e) {
+      console.warn('chat lookup failed:', e);
     }
-  } catch (e) {
-    console.warn('chat lookup failed:', e);
+    window.location.href = exists
+      ? `chat.html?chat=${encodeURIComponent(chatId)}`
+      : `chat.html?to=${encodeURIComponent(profileUid)}`;
+  } finally {
+    messageBusy = false;
+    if (btn) btn.disabled = false;
   }
-  window.location.href = `chat.html?to=${encodeURIComponent(profileUid)}`;
 };
-
 window.shareProfile = async function() {
   const url = `${location.origin}${location.pathname}?uid=${encodeURIComponent(profileUid)}`;
   const name = profileData?.name || 'ClearNote';
@@ -1224,10 +1214,8 @@ window.shareProfile = async function() {
   const ok = await copyText(url);
   showToast(ok ? 'تم نسخ رابط الملف' : 'تعذّر نسخ الرابط', ok ? undefined : 'error');
 };
-
 window.openSettings = () => document.getElementById('settingsModal').classList.add('active');
 window.closeModal = (id) => document.getElementById(id).classList.remove('active');
-
 window.openEditProfile = function() {
   closeModal('settingsModal');
   document.getElementById('editNameInput').value = profileData?.name || '';
@@ -1243,7 +1231,6 @@ window.openEditProfile = function() {
   else preview.textContent = (profileData?.name || 'U').charAt(0).toUpperCase();
   document.getElementById('editProfileModal').classList.add('active');
 };
-
 window.openPasswordChange = function() {
   closeModal('settingsModal');
   document.getElementById('oldPassword').value = '';
@@ -1251,7 +1238,6 @@ window.openPasswordChange = function() {
   document.getElementById('confirmPassword').value = '';
   document.getElementById('passwordModal').classList.add('active');
 };
-
 window.handleAvatarUpload = async function(event) {
   const file = event.target.files[0];
   if (!file) return;
@@ -1274,7 +1260,6 @@ window.handleAvatarUpload = async function(event) {
     progress.classList.remove('show');
   }
 };
-
 window.saveProfile = async function() {
   const name = document.getElementById('editNameInput').value.trim();
   const username = document.getElementById('editUsernameInput').value.trim().replace(/^@/, '');
@@ -1303,7 +1288,6 @@ window.saveProfile = async function() {
     btn.disabled = false; btn.textContent = 'حفظ';
   }
 };
-
 window.changePassword = async function() {
   const oldPwd = document.getElementById('oldPassword').value;
   const newPwd = document.getElementById('newPassword').value;
@@ -1326,7 +1310,6 @@ window.changePassword = async function() {
     btn.disabled = false; btn.textContent = 'تغيير';
   }
 };
-
 /* ===== History ===== */
 window.openHistory = async function() {
   const container = document.getElementById('historyContainer');
@@ -1362,7 +1345,6 @@ window.openHistory = async function() {
     container.innerHTML = `<p style="text-align:center;padding:20px;color:var(--red)">حدث خطأ في التحميل</p>`;
   }
 };
-
 /* ===== Followers / following ===== */
 window.openList = async function(type) {
   document.getElementById('listTitle').textContent = type === 'followers' ? 'المتابعون' : 'يتابع';
@@ -1401,7 +1383,6 @@ window.openList = async function(type) {
     container.innerHTML = `<p style="text-align:center;padding:20px;color:var(--red)">حدث خطأ في التحميل</p>`;
   }
 };
-
 /* ===== Verification ===== */
 window.openVerification = function() {
   const role = profileData?.role || 'student';
@@ -1425,7 +1406,6 @@ window.openVerification = function() {
     document.getElementById('verificationPlansModal').classList.add('active');
   }
 };
-
 function renderCarousel() {
   const carousel = document.getElementById('planCarousel');
   carousel.innerHTML = VERIFICATION_PLANS.map((p, i) => `
@@ -1451,7 +1431,6 @@ function renderCarousel() {
     carouselInitialized = true;
   }
 }
-
 function updateSelectedInfo() {
   const el = document.getElementById('planSelectedInfo');
   if (!el) return;
@@ -1461,7 +1440,6 @@ function updateSelectedInfo() {
   }
   el.innerHTML = `اخترت: <strong>${selectedPlan.name}</strong> بمبلغ <span class="price-tag">${selectedPlan.price} ج</span>`;
 }
-
 window.scrollToPlan = function(index) {
   const carousel = document.getElementById('planCarousel');
   const cards = carousel.querySelectorAll('.plan-card');
@@ -1471,7 +1449,6 @@ window.scrollToPlan = function(index) {
   carousel.scrollTo({ left: target, behavior: 'smooth' });
   setTimeout(updateCarouselSelection, 350);
 };
-
 function updateCarouselSelection() {
   const carousel = document.getElementById('planCarousel');
   const cards = carousel.querySelectorAll('.plan-card');
@@ -1489,7 +1466,6 @@ function updateCarouselSelection() {
   updateSelectedInfo();
   document.getElementById('selectPlanBtn').disabled = false;
 }
-
 window.selectPlanCarousel = function(index) { scrollToPlan(index); };
 window.carouselPrev = function() {
   const idx = VERIFICATION_PLANS.findIndex(p => p.id === selectedPlan?.id);
@@ -1499,12 +1475,10 @@ window.carouselNext = function() {
   const idx = VERIFICATION_PLANS.findIndex(p => p.id === selectedPlan?.id);
   if (idx >= 0 && idx < VERIFICATION_PLANS.length - 1) scrollToPlan(idx + 1);
 };
-
 function debounce(fn, ms) {
   let t;
   return function(...args) { clearTimeout(t); t = setTimeout(() => fn.apply(this, args), ms); };
 }
-
 function setupDragScroll(el) {
   let isDown = false, startX, startScroll, moved = false;
   el.addEventListener('mousedown', (e) => {
@@ -1527,7 +1501,6 @@ function setupDragScroll(el) {
     el.scrollLeft = startScroll - walk;
   });
 }
-
 window.goToPayment = function() {
   if (!selectedPlan) return;
   document.getElementById('paymentAmount').value = `${selectedPlan.price} ج - ${selectedPlan.name}`;
@@ -1536,7 +1509,6 @@ window.goToPayment = function() {
   closeModal('verificationPlansModal');
   document.getElementById('verificationPaymentModal').classList.add('active');
 };
-
 window.submitFreeVerification = async function() {
   const btn = document.getElementById('freeVerifBtn');
   btn.disabled = true; btn.textContent = 'جاري...';
@@ -1552,7 +1524,6 @@ window.submitFreeVerification = async function() {
     btn.disabled = false; btn.textContent = 'إرسال';
   }
 };
-
 window.submitVerificationRequest = async function() {
   if (!selectedPlan) return;
   const wallet = document.getElementById('paymentWallet').value.trim();
@@ -1573,7 +1544,85 @@ window.submitVerificationRequest = async function() {
     btn.disabled = false; btn.textContent = 'إرسال الطلب';
   }
 };
-
+/* ===== Search (profile page only) ===== */
+const SEARCH_MIN_CHARS = 2;
+const SEARCH_DEBOUNCE_MS = 300;
+function openSearch() {
+  document.getElementById('searchBar').hidden = false;
+  document.getElementById('searchInput').focus();
+}
+function closeSearch() {
+  clearTimeout(searchTimer);
+  searchSeq++;
+  document.getElementById('searchBar').hidden = true;
+  const input = document.getElementById('searchInput');
+  input.value = '';
+  const results = document.getElementById('searchResults');
+  results.innerHTML = '';
+  results.hidden = true;
+}
+function setSearchMsg(text) {
+  const results = document.getElementById('searchResults');
+  results.hidden = false;
+  results.innerHTML = `<div class="search-msg">${escapeHtml(text)}</div>`;
+}
+function hideSearchResults() {
+  const results = document.getElementById('searchResults');
+  results.innerHTML = '';
+  results.hidden = true;
+}
+function onSearchInput() {
+  clearTimeout(searchTimer);
+  const term = document.getElementById('searchInput').value.trim();
+  if (!term) {
+    searchSeq++;
+    hideSearchResults();
+    return;
+  }
+  if (term.length < SEARCH_MIN_CHARS) {
+    searchSeq++;
+    setSearchMsg('اكتب حرفين على الأقل');
+    return;
+  }
+  setSearchMsg('جاري البحث...');
+  searchTimer = setTimeout(() => runSearch(term), SEARCH_DEBOUNCE_MS);
+}
+async function runSearch(term) {
+  const seq = ++searchSeq;
+  try {
+    const list = await searchUsers(term, 20);
+    if (seq !== searchSeq) return;
+    renderSearchResults((list || []).filter(u => u.id !== currentUser?.uid));
+  } catch (e) {
+    if (seq !== searchSeq) return;
+    console.error(e);
+    setSearchMsg('تعذّر البحث، حاول مرة أخرى');
+  }
+}
+function renderSearchResults(list) {
+  const results = document.getElementById('searchResults');
+  results.hidden = false;
+  if (list.length === 0) {
+    results.innerHTML = `<div class="search-msg">لا توجد نتائج</div>`;
+    return;
+  }
+  results.innerHTML = list.map(u => {
+    const name = u.name || u.displayName || u.username || 'مستخدم';
+    const img = u.avatarUrl || u.photoURL;
+    const av = img
+      ? `<img src="${escapeHtml(getAvatarDisplayUrl(img, 80))}" alt="">`
+      : escapeHtml(String(name).charAt(0).toUpperCase());
+    const uname = u.username ? `<div class="u-username">@${escapeHtml(u.username)}</div>` : '';
+    return `
+      <div class="user-row" data-uid="${escapeHtml(u.id)}" role="link" tabindex="0">
+        <div class="u-av">${av}</div>
+        <div class="u-info">
+          <div class="u-name">${escapeHtml(name)}</div>
+          ${uname}
+        </div>
+      </div>`;
+  }).join('');
+}
 /* ===== Logout ===== */
 window.doLogout = async function() {
   if (confirm('تسجيل الخروج؟')) {
@@ -1583,6 +1632,24 @@ window.doLogout = async function() {
     goTo('index.html');
   }
 };
+/* ===== Bind search events (once) ===== */
+document.getElementById('searchBtn').addEventListener('click', openSearch);
+document.getElementById('searchCloseBtn').addEventListener('click', closeSearch);
+document.getElementById('searchInput').addEventListener('input', onSearchInput);
+document.getElementById('searchInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeSearch();
+});
+document.getElementById('searchResults').addEventListener('click', (e) => {
+  const row = e.target.closest('[data-uid]');
+  if (!row) return;
+  window.location.href = `profile.html?uid=${encodeURIComponent(row.dataset.uid)}`;
+});
+document.getElementById('searchResults').addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter') return;
+  const row = e.target.closest('[data-uid]');
+  if (!row) return;
+  window.location.href = `profile.html?uid=${encodeURIComponent(row.dataset.uid)}`;
+});
 </script>
 </body>
 </html>
