@@ -64,8 +64,25 @@
   .notif-empty { text-align: center; color: var(--text-muted); padding: 40px 20px; font-size: 14px; }
   .loading-overlay { position: fixed; inset: 0; background: var(--bg); display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 16px; z-index: 9000; }
   .loading-overlay.hide { display: none; }
-  .loading-spinner { width: 44px; height: 44px; border: 4px solid var(--line); border-top-color: var(--navy); border-radius: 50%; animation: spin 0.8s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
+  /* زر المشاركة: جوه البطاقة، ويبان على اللمس أو الوقوف */
+  .card-share { position: absolute; top: 8px; left: 8px; width: 30px; height: 30px; border: 0; border-radius: 9px;
+    background: rgba(21,39,65,.06); color: var(--navy); display: flex; align-items: center; justify-content: center;
+    font-size: 13px; cursor: pointer; opacity: .55; transition: opacity .15s ease, background .15s ease; z-index: 3; }
+  .card-item:hover .card-share, .card-share:focus-visible { opacity: 1; background: rgba(21,39,65,.12); }
+  .card-share:active { transform: scale(.94); }
+  .public-node { position: fixed; inset: 0; z-index: 10050; background: var(--bg); overflow: auto; display: none;
+    padding: 20px; box-sizing: border-box; }
+  .public-node.active { display: block; }
+  .public-node-box { max-width: 820px; margin: 0 auto; background: var(--card); border-radius: 16px; padding: 20px; box-shadow: 0 6px 24px rgba(15,30,51,.10); }
+  .public-node-box h2 { margin: 0 0 6px; font-size: 19px; color: var(--navy); }
+  .public-node-box .pn-sub { margin: 0 0 14px; font-size: 13px; color: var(--text-muted); }
+  .public-node-box .pn-body { font-size: 14.5px; line-height: 1.9; color: var(--text); }
+  .public-node-box .pn-body img { max-width: 100%; height: auto; border-radius: 10px; }
+  .public-node-box .pn-cta { margin-top: 18px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .public-node-box .pn-cta a { border: 0; border-radius: 12px; padding: 11px 18px;
+    font-family: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; text-decoration: none; }
+  .public-node-box .pn-cta .pn-login { background: var(--navy); color: #fff; }
+  .public-node-box .pn-cta .pn-home { background: rgba(21,39,65,.08); color: var(--navy); }
   .error-banner { background: #fbeaea; border: 1px solid #f0c6c6; color: var(--red); padding: 12px 16px; border-radius: 10px; margin: 8px 16px; font-size: 13px; display: none; }
   .error-banner.show { display: block; }
   /* ===== ✅ تنسيقات المشغل المخصص الجديد ===== */
@@ -139,11 +156,71 @@
   .bday-text { margin: 0; font-size: 14px; line-height: 1.8; color: rgba(255,255,255,.8); }
   .bday-btn { margin-top: 20px; background: linear-gradient(135deg, #d8ad58, #a8741a); color: #152741; border: none; border-radius: 12px; padding: 11px 26px; font-family: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
 </style>
+<link rel="stylesheet" href="css/ui.css">
+<script src="js/ui.js" defer></script>
+<script type="module" src="js/notify.js?v=1"></script>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="modulepreload" href="shared.js">
 </head>
-<body>
+<body data-cnu-prefetch="chat.html profile.html">
+<style id="cnu-boot">
+/* ===== مؤشر التحميل + ستارة الانتظار — كود جوه الصفحة، مفيش أي طلب خارجي ===== */
+/* ===== المدار — ستة شرر بتلف وتتوسّع، بعدين بتنط على القلب وتضرب حلقة ===== */
+.cnu-loader{display:inline-flex;align-items:center;justify-content:center;width:var(--cnu-size,56px);height:var(--cnu-size,56px);color:#152741;line-height:0;flex:0 0 auto;contain:layout paint}
+.cnu-loader svg{width:100%;height:100%;display:block;overflow:visible}
+.cnu-loader svg *{transform-box:fill-box;transform-origin:center}
+.cnu-loader--xs{--cnu-size:15px}
+.cnu-loader--sm{--cnu-size:28px}
+.cnu-loader--md{--cnu-size:40px}
+.cnu-loader--lg{--cnu-size:56px}
+.cnu-loader--xl{--cnu-size:72px}
+.cnu-loader--onDark{color:#fff}
+/* على ١٥px المدار بيبقى نقط صغيرة مش مقروءة، فبنشيله ونسيب القلب */
+.cnu-loader--xs .lo-spin{display:none}
+.lo-dot,.lo-core{fill:currentColor}
+.lo-spin{animation:lo-spin 2000ms cubic-bezier(.5,.02,.5,.98) infinite}
+.lo-dot{transform:translate(0,0) scale(.28);opacity:.35;animation:lo-dot 2000ms cubic-bezier(.4,0,.25,1) infinite;animation-delay:calc(var(--i,0) * 16ms)}
+.lo-core{transform:scale(.55);opacity:.45;animation:lo-core 2000ms cubic-bezier(.4,0,.25,1) infinite}
+.lo-halo{transform:scale(.45);opacity:0;animation:lo-halo 2000ms cubic-bezier(.4,0,.25,1) infinite}
+@keyframes lo-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes lo-dot{
+  0%{transform:translate(0,0) scale(.28);opacity:.35}
+  9%{transform:translate(calc(var(--x) * .5),calc(var(--y) * .5)) scale(.6);opacity:1}
+  27%{transform:translate(calc(var(--x) * 1.35),calc(var(--y) * 1.35)) scale(1);opacity:1}
+  52%{transform:translate(calc(var(--x) * 1.3),calc(var(--y) * 1.3)) scale(.86);opacity:1}
+  67%{transform:translate(0,0) scale(.92);opacity:1}
+  75%{transform:translate(0,0) scale(.28);opacity:0}
+  100%{transform:translate(0,0) scale(.28);opacity:.35}
+}
+@keyframes lo-core{
+  0%{transform:scale(.55);opacity:.45}
+  30%{transform:scale(.5);opacity:0}
+  58%{transform:scale(.5);opacity:0}
+  70%{transform:scale(.85);opacity:.7}
+  76%{transform:scale(1.18);opacity:1}
+  86%{transform:scale(1);opacity:1}
+  95%{transform:scale(.6);opacity:.5}
+  100%{transform:scale(.55);opacity:.45}
+}
+@keyframes lo-halo{
+  0%,74%{transform:scale(.45);opacity:0}
+  79%{transform:scale(.95);opacity:.5}
+  95%{transform:scale(1.95);opacity:0}
+  100%{transform:scale(1.95);opacity:0}
+}
+@media (prefers-reduced-motion: reduce){
+  .cnu-loader svg *{animation:none!important}
+  .lo-dot{transform:translate(calc(var(--x) * 1.35),calc(var(--y) * 1.35)) scale(.9);opacity:1}
+  .lo-core{transform:scale(.8);opacity:.55}
+  .lo-halo{opacity:0}
+}
+
+/* شبكة أمان: الستارة تفضل ستارة حتى لو ملفات الستايل الخارجية ما وصلتش */
+#loadingOverlay{background:#f4f6f8}
+</style>
 <div class="loading-overlay" id="loadingOverlay">
-  <div class="loading-spinner"></div>
-  <div style="color:var(--text-muted);font-size:14px;">جاري التحميل...</div>
+  <span class="cnu-loader cnu-loader--xl" role="status" aria-label="جارٍ التحميل"><svg viewBox="-24 -24 48 48" aria-hidden="true" focusable="false"><g class="lo-spin"><circle class="lo-dot" r="4.4" style="--x:0.0px;--y:-14.0px;--i:0"/><circle class="lo-dot" r="4.0" style="--x:12.12px;--y:-7.0px;--i:1"/><circle class="lo-dot" r="3.4" style="--x:12.12px;--y:7.0px;--i:2"/><circle class="lo-dot" r="2.9" style="--x:0.0px;--y:14.0px;--i:3"/><circle class="lo-dot" r="2.5" style="--x:-12.12px;--y:7.0px;--i:4"/><circle class="lo-dot" r="2.2" style="--x:-12.12px;--y:-7.0px;--i:5"/></g><circle class="lo-core" r="6.2"/><circle class="lo-halo" r="10.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>
+  <div style="color:var(--text-muted);font-size:14px;">جارٍ التحميل...</div>
 </div>
 <div class="device-lock-overlay" id="deviceLock">
   <div class="lock-icon"><i class="fas fa-shield-alt"></i></div>
@@ -155,6 +232,7 @@
 <nav class="top-navbar">
   <div class="brand">CLEAR<span>NOTE</span></div>
   <div class="spacer"></div>
+  <button class="icon-btn" onclick="copyPageLink()" aria-label="نسخ لينك الصفحة" title="نسخ لينك الصفحة"><i class="fas fa-link"></i></button>
   <button class="icon-btn" onclick="openNotifications()" style="position:relative;">
     <i class="far fa-bell"></i>
     <span class="notif-badge" id="userNotifBadge">0</span>
@@ -336,6 +414,16 @@
   </div>
 </div>
 
+<!-- زائر من غير حساب: معاينة محتوى من لينك مشاركة -->
+<div class="public-node" id="publicNode" role="dialog" aria-label="معاينة محتوى">
+  <div class="public-node-box">
+    <h2 id="publicNodeTitle">محتوى ClearNote</h2>
+    <p class="pn-sub" id="publicNodeSub"></p>
+    <div class="pn-body" id="publicNodeBody"></div>
+    <div class="pn-cta" id="publicNodeCta"></div>
+  </div>
+</div>
+
 <!-- ✅ نافذة تهنئة عيد الميلاد (تُملأ من السكربت) -->
 <div class="bday-overlay" id="bdayOverlay" role="dialog" aria-modal="true" aria-labelledby="bdayTitle">
   <div class="bday-box" id="bdayBox">
@@ -352,10 +440,10 @@
 <script type="module">
 import {
   db, onAuth, goTo, showToast, signOutUser, checkDeviceStatus, requestSubscription,
-  listenUserNotifications, markNotificationRead, markAllNotificationsRead, escapeHtml
+  escapeHtml
 } from "./shared.js";
 import {
-  collection, getDocs, query, where, doc, getDoc, setDoc, updateDoc, increment
+  collection, getDocs, query, where, doc, getDoc, setDoc, updateDoc, increment, onSnapshot
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { NavBack } from "./js/nav-back.js";
 
@@ -378,8 +466,6 @@ let currentUser = null;
 let currentUserData = null;
 let treeData = [];
 let userSubs = {};
-let userNotifs = [];
-let userNotifUnsub = null;
 
 // متغيرات المشغل (تُستخدم في الأجزاء التالية)
 let currentVideoId = null;
@@ -411,9 +497,42 @@ function afterIntro(fn) {
   obs.observe(document.body, { childList: true, subtree: false });
 }
 
+/* ===== المحتوى: مزامنة حقيقية =====
+   onSnapshot بدل قراءة واحدة: أي تعديل من لوحة التحكم يوصل للصفحة
+   المفتوحة ويحدّث اللي على الشاشة من غير إعادة تحميل. */
+let treeUnsub = null;
+
+function treeStamp(nodes) {
+  return nodes.map(n => n.id + ':' + (n.title || '') + ':' + (n.order || 0) + ':' + (n.access || '')).join('|');
+}
+
+function startTreeSync() {
+  if (treeUnsub) return;
+  let stamp = treeStamp(treeData);
+  treeUnsub = onSnapshot(collection(db, 'content_tree'), (snap) => {
+    const next = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    next.sort((a, b) => (a.order || 0) - (b.order || 0));
+    const nextStamp = treeStamp(next);
+    treeData = next;
+    if (nextStamp === stamp) return;
+    stamp = nextStamp;
+    try { renderHome(); } catch (e) { /* ignore */ }
+    try { renderSuggested(); } catch (e) { /* ignore */ }
+    try {
+      const cur = NavBack.currentRoute();
+      const m = /^content:(.+)$/.exec(cur || '');
+      if (m) { renderLevel(m[1] === 'root' ? 'root' : m[1]); updateBreadcrumbs(m[1] === 'root' ? null : m[1]); }
+    } catch (e) { /* ignore */ }
+  }, (e) => console.warn('content listener failed:', e));
+}
+
 /* ===== Init ===== */
 onAuth(async (user, userData) => {
-  if (!user) { goTo("index.html"); return; }
+  if (!user) {
+    const wanted = new URLSearchParams(location.search).get('node');
+    if (wanted) { showPublicNode(wanted); return; }
+    goTo("index.html"); return;
+  }
   currentUser = user;
   currentUserData = userData || {};
   const displayName = userData?.name || user.email.split('@')[0];
@@ -431,20 +550,10 @@ onAuth(async (user, userData) => {
     }
   }).catch(e => console.warn('device check failed:', e));
 
-  try {
-    userNotifUnsub = listenUserNotifications(user.uid, (notifs) => {
-      userNotifs = notifs;
-      updateUserNotifBadge();
-      renderUserNotifsPanel();
-    });
-  } catch (e) { console.warn('notifs listener failed:', e); }
-
   let errors = [];
-  try {
-    const snap = await getDocs(collection(db, "content_tree"));
-    treeData = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-    treeData.sort((a, b) => (a.order || 0) - (b.order || 0));
-  } catch (e) { console.warn('tree load failed:', e); errors.push('المحتوى'); }
+  // اشتراك حقيقي: أي تعديل من لوحة التحكم يوصل هنا من غير إعادة تحميل
+  try { startTreeSync(); }
+  catch (e) { console.warn('tree sync failed:', e); errors.push('المحتوى'); }
 
   try {
     await loadMySubscriptions();
@@ -462,6 +571,15 @@ startPlatformSession();
   const params = new URLSearchParams(location.search);
   const openSubject = params.get('subject');
   const view = params.get('view');
+  if (!openSubject) {
+    const shared = new URLSearchParams(location.search).get('node');
+    const sharedNode = shared ? treeData.find(n => n.id === shared) : null;
+    if (sharedNode) {
+      NavBack.navigate('content:root');
+      if (sharedNode.type && sharedNode.type.startsWith('module_')) handleNodeClick(sharedNode);
+      else NavBack.navigate('content:' + shared);
+    }
+  }
   if (openSubject && treeData.find(n => n.id === openSubject)) {
     NavBack.navigate('content:root');
     NavBack.navigate('content:' + openSubject);
@@ -470,11 +588,106 @@ startPlatformSession();
   } else if (view === 'pomodoro') {
     NavBack.navigate('pomodoro');
   }
-  if (location.search) history.replaceState(history.state, '', location.pathname);
+  if (view === 'chats') { goPage('chat.html'); return; }
+  if (location.search && !new URLSearchParams(location.search).get('node') && !new URLSearchParams(location.search).get('view')) {
+    history.replaceState(history.state, '', location.pathname);
+  }
 });
 
+/* ===== عرض الدرس ===== */
+/* الدرس إما كود جوه المستند (htmlContent)، أو ملف كبير مرفوع على Cloudinary
+   وبيتخزن لينكه (htmlUrl). الحالتين بيرسموا في نفس الـiframe. */
+function lessonShell(inner) {
+  return '<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><style>body{font-family:Cairo,sans-serif;padding:16px;line-height:1.8;margin:0;background:#f8f9fa;} img{max-width:100%;height:auto;border-radius:8px;}</style><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></head><body>' + inner + '</body></html>';
+}
+
+function renderLessonHtml(frame, node) {
+  const empty = '<div style="text-align:center;padding:50px;"><h2>لا يوجد محتوى</h2></div>';
+  if (node.htmlContent) { frame.srcdoc = lessonShell(node.htmlContent); return; }
+  if (node.htmlUrl) {
+    frame.srcdoc = lessonShell('<div style="text-align:center;padding:50px;"><h2>بنجهّز المحتوى…</h2></div>');
+    fetch(node.htmlUrl, { mode: 'cors', cache: 'force-cache' })
+      .then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.text(); })
+      .then(html => { frame.srcdoc = lessonShell(html || empty); })
+      .catch(() => { frame.srcdoc = lessonShell('<div style="text-align:center;padding:50px;"><h2>تعذر تحميل المحتوى</h2><p>جرّب تفتحه تاني.</p></div>'); });
+    return;
+  }
+  frame.srcdoc = lessonShell(empty);
+}
+
+/* ===== مشاركة: لينك لكل تبويب وكل ملف ===== */
+function shareLinkFor(nodeId) {
+  const base = location.origin + location.pathname;
+  return base + '?node=' + encodeURIComponent(nodeId);
+}
+
+function copyText(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(text).catch(() => copyTextFallback(text));
+  }
+  return copyTextFallback(text);
+}
+
+function copyTextFallback(text) {
+  return new Promise((resolve, reject) => {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      ok ? resolve() : reject(new Error('copy failed'));
+    } catch (e) { reject(e); }
+  });
+}
+
+function copyShareLink(nodeId) {
+  const node = treeData.find(n => n.id === nodeId);
+  const url = shareLinkFor(nodeId);
+  copyText(url).then(() => {
+    showToast('اتنسخ لينك: ' + ((node && node.title) || 'المحتوى'));
+  }).catch(() => {
+    window.prompt('انسخ اللينك:', url);
+  });
+}
+
+/* زائر من غير حساب: يشوف عنوان المحتوى، ومحتواه لو مفتوح للكل */
+function showPublicNode(nodeId) {
+  const box = document.getElementById('publicNode');
+  const body = document.getElementById('publicNodeBody');
+  const title = document.getElementById('publicNodeTitle');
+  const sub = document.getElementById('publicNodeSub');
+  if (!box) return;
+  box.classList.add('active');
+  title.textContent = 'محتوى ClearNote';
+  sub.textContent = 'بنجهّز المحتوى…';
+  body.innerHTML = '';
+  getDoc(doc(db, 'content_tree', nodeId)).then(snap => {
+    if (!snap.exists()) { sub.textContent = 'المحتوى ده مش موجود.'; return; }
+    const node = { id: snap.id, ...snap.data() };
+    title.textContent = node.title || 'محتوى ClearNote';
+    /* الزائر مش مسموح له يقرا content_tree أصلاً حسب قواعد فايربيز،
+       فالمعاينة دي مش بتوصل هنا غير لو القواعد اتغيرت. بنقارن بـ public
+       (نفس القيمة اللي لوحة الإدارة بتكتبها) مش 'free'. */
+    const isFree = node.access === 'public';
+    sub.textContent = isFree ? 'معاينة من ClearNote' : 'المحتوى ده محتاج تسجيل دخول بحساب ClearNote.';
+    body.innerHTML = isFree ? (node.htmlContent || '<p>' + escapeHtmlLocal(node.description || '') + '</p>') : '';
+    const cta = document.getElementById('publicNodeCta');
+    cta.innerHTML = '<a class="pn-login" href="index.html">تسجيل الدخول</a><a class="pn-home" href="index.html">ClearNote</a>';
+  }).catch(() => {
+    sub.textContent = 'المحتوى ده محتاج تسجيل دخول بحساب ClearNote.';
+    document.getElementById('publicNodeCta').innerHTML = '<a class="pn-login" href="index.html">تسجيل الدخول</a><a class="pn-home" href="index.html">ClearNote</a>';
+  });
+}
+
 function hideLoading() {
-  document.getElementById('loadingOverlay').classList.add('hide');
+  var el = document.getElementById('loadingOverlay');
+  if (window.CNU) { CNU.afterMin(function () { CNU.hide(el); }, 860); return; }
+  el.classList.add('hide');
 }
 
 function renderTopAvatar(userData, displayName) {
@@ -492,7 +705,6 @@ function renderTopAvatar(userData, displayName) {
 
 window.doLogout = async () => {
   if (confirm('تسجيل الخروج؟')) {
-    if (userNotifUnsub) userNotifUnsub();
     await signOutUser();
     goTo("index.html");
   }
@@ -522,68 +734,55 @@ function showView(view) {
   if (view === 'home') renderHome();
 }
 
+/* التبويب بيكتب نفسه في العنوان، عشان لينك الصفحة يفتح نفس التبويب
+   والريفريش يرجع لنفس المكان. */
+function setViewUrl(view) {
+  try {
+    const q = (view && view !== 'home') ? '?view=' + view : '';
+    history.replaceState(history.state, '', location.pathname + q);
+  } catch (e) { /* تجاهل */ }
+}
+
 window.switchView = function(view) {
   if (view === 'profile') return goPage('profile.html');
   if (view === 'chats') return goPage('chat.html');
-  if (view === 'content') return NavBack.navigate('content:root');
+  if (view === 'content') { setViewUrl('content'); return NavBack.navigate('content:root'); }
+  setViewUrl(view === 'pomodoro' ? 'pomodoro' : 'home');
   NavBack.navigate(view); // home أو pomodoro
 };
 
-/* ===== الإشعارات ===== */
-function updateUserNotifBadge() {
-  const unread = userNotifs.filter(n => !n.read).length;
-  const badge = document.getElementById('userNotifBadge');
-  if (!badge) return;
-  if (unread > 0) {
-    badge.textContent = unread > 9 ? '9+' : unread;
-    badge.classList.add('show');
-  } else {
-    badge.classList.remove('show');
-  }
-}
+/* نسخ لينك الصفحة الحالية (التبويب الحالي) */
+window.copyPageLink = function() {
+  const active = document.querySelector('.nav-item.active');
+  const view = active ? active.dataset.view : 'home';
+  let url = location.origin + location.pathname;
+  if (new URLSearchParams(location.search).get('node')) url += location.search;
+  else if (view && view !== 'home') url += '?view=' + view;
+  copyText(url).then(() => showToast('اتنسخ لينك الصفحة')).catch(() => window.prompt('انسخ اللينك:', url));
+};
 
-function renderUserNotifsPanel() {
-  const body = document.getElementById('notifBody');
-  if (!body) return;
-  if (userNotifs.length === 0) {
-    body.innerHTML = `<div class="notif-empty">لا توجد إشعارات</div>`;
-    return;
-  }
-  body.innerHTML = userNotifs.map(n => {
-    let time = '';
-    try { time = n.createdAt?.toDate ? n.createdAt.toDate().toLocaleString('ar-EG') : ''; } catch (e) {}
-    return `<div class="notif-item ${n.read ? '' : 'unread'}" onclick="handleUserNotif('${escapeHtml(n.id)}')">
-      <div class="n-title">${escapeHtml(n.title || '')}</div>
-      <div class="n-msg">${escapeHtml(n.message || '')}</div>
-      <div class="n-time">${time}</div>
-    </div>`;
-  }).join('');
-}
-
+/* ===== الإشعارات =====
+   اللوحة والعدّاد والاشتراك كلهم في js/notify.js (نفس الحاجة في كل الصفحات).
+   هنا بس بنربطها بزر الرجوع بتاع التطبيق. */
 function hideNotifications() {
-  document.getElementById('notifPanel').classList.remove('active');
-  document.getElementById('notifOverlay').classList.remove('active');
+  if (window.CNNotify) window.CNNotify.close();
 }
 
 window.openNotifications = function() {
-  document.getElementById('notifPanel').classList.add('active');
-  document.getElementById('notifOverlay').classList.add('active');
+  if (window.CNNotify) window.CNNotify.open();
   NavBack.openLayer('notif', hideNotifications);
 };
 
-// زر الرجوع يغلق اللوحة أولاً
 window.closeNotifications = function() {
   if (!NavBack.closeLayer('notif')) hideNotifications();
 };
 
-window.handleUserNotif = async function(notifId) {
-  try { await markNotificationRead(currentUser.uid, notifId); } catch (e) {}
-  closeNotifications();
+window.handleUserNotif = function(notifId) {
+  if (window.CNNotify) { window.CNNotify.close(); }
 };
 
 window.markAllUserNotifsRead = async function() {
-  try { await markAllNotificationsRead(currentUser.uid, userNotifs); showToast('تم'); }
-  catch (e) { showToast('حدث خطأ', 'error'); }
+  if (window.CNNotify) { await window.CNNotify.markAll(); showToast('تم'); }
 };
 
 /* ===== الرئيسية ===== */
@@ -670,6 +869,9 @@ function renderLevel(parentId) {
   container.querySelectorAll('[data-node]').forEach(el => {
     el.onclick = () => handleNodeClick(nodes.find(n => n.id === el.dataset.node));
   });
+  container.querySelectorAll('[data-share]').forEach(btn => {
+    btn.onclick = (ev) => { ev.stopPropagation(); copyShareLink(btn.dataset.share); };
+  });
   // البطاقات تظهر واحدة بعد أخرى
   M.staggerIn(container);
 }
@@ -700,7 +902,8 @@ function renderCard(node) {
   const cardClass = isLocked ? `card-item ${node.type || 'custom'} locked-card` : `card-item ${node.type || 'custom'}`;
   const titleHtml = `${icon}${escapeHtml(node.title || '')}`;
   const descHtml = node.description ? `<div class="card-desc">${escapeHtml(node.description)}</div>` : '';
-  return `<div class="${cardClass}" data-node="${node.id}" style="position:relative;">${lockIcon}<div class="card-type">${typeLabel}</div><h3 class="card-title">${titleHtml}</h3>${descHtml}</div>`;
+  const shareBtn = `<button class="card-share" type="button" data-share="${escapeHtml(node.id)}" aria-label="نسخ لينك ${escapeHtml(node.title || '')}" title="نسخ اللينك"><i class="fas fa-link"></i></button>`;
+  return `<div class="${cardClass}" data-node="${node.id}" style="position:relative;">${lockIcon}${shareBtn}<div class="card-type">${typeLabel}</div><h3 class="card-title">${titleHtml}</h3>${descHtml}</div>`;
 }
 
 function unlockCard(nodeId) {
@@ -938,7 +1141,7 @@ function openPlayer(node) {
     listBox.style.display = 'none';
     area.style.display = 'none';
     frame.style.display = 'block';
-    frame.srcdoc = `<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><style>body{font-family:'Cairo',sans-serif;padding:16px;line-height:1.8;margin:0;background:#f8f9fa;} img{max-width:100%;height:auto;border-radius:8px;}</style><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></head><body>${node.htmlContent || '<div style="text-align:center;padding:50px;"><h2>لا يوجد محتوى</h2></div>'}</body></html>`;
+    renderLessonHtml(frame, node);
   }
 }
 
@@ -1340,7 +1543,8 @@ function hidePlayer() {
   vid.load();
   document.getElementById('htmlContentFrame').srcdoc = '';
 
-  // 4) إخفاء اللوحة ثم مزامنة الإحصائيات
+  // 4) إغلاق جلسة الدرس (تحفظ ثواني التشغيل المتبقية) ثم إخفاء اللوحة ومزامنة الإحصائيات
+  endContentSession();
   lp.classList.remove('active');
   currentVideoId = null;
   syncStatsToFirebase().then(() => renderHome());
@@ -1403,6 +1607,28 @@ async function addDaily(uid, date, inc) {
     entries: increment(inc.entries || 0),
     updatedAt: new Date()
   }, { merge: true });
+}
+
+// مصدر الوصول: المرصد بيقراه من مسار جلسة المنصة بصيغة app:<source>
+// والمفاتيح المعروفة: direct / search / share / invite / link
+function arrivalSource() {
+  try {
+    const cached = sessionStorage.getItem('cn_src');
+    if (cached) return cached;
+    const params = new URLSearchParams(location.search);
+    const explicit = (params.get('src') || params.get('utm_source') || '').toLowerCase();
+    const ref = document.referrer || '';
+    let src = 'direct';
+    if (explicit) src = explicit;
+    else if (params.get('node')) src = 'share';
+    else if (!ref) src = 'direct';
+    else if (/google\.|bing\.|yahoo\.|duckduckgo\./i.test(ref)) src = 'search';
+    else if (/invite/i.test(ref)) src = 'invite';
+    else src = 'link';
+    if (!['direct', 'search', 'share', 'invite', 'link'].includes(src)) src = 'link';
+    sessionStorage.setItem('cn_src', src);
+    return src;
+  } catch (e) { return 'direct'; }
 }
 
 // ---------- جلسات التتبع ----------
@@ -1468,7 +1694,7 @@ async function startPlatformSession() {
   if (platformTrack || !getTrackUid()) return;
   if (Date.now() - lastStartFailAt < SYNC_RETRY_MS) return;
   platformTrack = { pendingSec: 0, total: 0 }; // حارس يمنع الفتح المتكرر أثناء الكتابة
-  const t = await openTrackDoc('platform', 'app');
+  const t = await openTrackDoc('platform', 'app:' + arrivalSource());
   platformTrack = t;
   if (!t) lastStartFailAt = Date.now();
   if (t && !birthdayChecked) {
@@ -1487,7 +1713,10 @@ async function startContentSession(node) {
 async function endContentSession() {
   const t = contentTrack;
   contentTrack = null;
+  if (!t || !t.ref) return;
   await flushTrack(t);
+  // نقفل وقت النهاية حتى لو الدرس مافيهوش تشغيل، لأن المرصد بيقرأ end كآخر نشاط
+  try { await updateDoc(t.ref, { end: new Date(), updatedAt: new Date() }); } catch (e) {}
 }
 
 // أي نشاط (نقرة، كتابة، تمرير) يبقي جلسة المنصة حية
