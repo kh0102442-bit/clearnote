@@ -492,6 +492,89 @@ let currentLocalProgress = 0;
 // زر الرجوع: الشاشة الرئيسية هي الجذر، وكل شاشة أو نافذة خطوة
 window.goPage = NavBack.goPage;
 window.showToast = showToast;
+/* ===== مكان الصفحة في العنوان: الريفريش يرجّع نفس الدرس ونفس الموضع =====
+   الحالة اللي بتتكتب في العنوان هي نفسها اللي الصفحة بتقراها عند التحميل،
+   فمفيش أي مسار جديد: node / subject / view هي نفسها اللي كانت موجودة. */
+var placeView = 'home', placeSubject = '', placeNode = '';
+var PLACE_SCROLL_KEY = 'cn_app_place_scroll';
+var placeSaveTimer = 0;
+
+function placeQuery() {
+  if (placeNode) return 'node=' + encodeURIComponent(placeNode);
+  if (placeSubject) return 'subject=' + encodeURIComponent(placeSubject);
+  if (placeView === 'content') return 'view=content';
+  if (placeView === 'pomodoro') return 'view=pomodoro';
+  return '';
+}
+
+function syncPlaceUrl() {
+  try {
+    var q = placeQuery();
+    history.replaceState(history.state, '', location.pathname + (q ? '?' + q : ''));
+  } catch (e) { /* تجاهل */ }
+}
+
+function placeScrollMap() {
+  try { return JSON.parse(sessionStorage.getItem(PLACE_SCROLL_KEY) || '{}') || {}; } catch (e) { return {}; }
+}
+
+function placeScrollKey() { return placeQuery() || 'home'; }
+
+function lessonFrameEl() { return document.getElementById('htmlContentFrame'); }
+
+function frameScrollY() {
+  var f = lessonFrameEl();
+  try { return f && f.contentWindow ? Math.round(f.contentWindow.scrollY || 0) : 0; } catch (e) { return 0; }
+}
+
+/* يُحفظ الموضع بالعنوان الحالي، فالرجوع لنفس العنوان يرجّع نفس الموضع */
+function savePlaceScroll() {
+  try {
+    var map = placeScrollMap();
+    map[placeScrollKey()] = { y: Math.round(window.pageYOffset || 0), inner: frameScrollY() };
+    sessionStorage.setItem(PLACE_SCROLL_KEY, JSON.stringify(map));
+  } catch (e) { /* تجاهل */ }
+}
+
+function savePlaceScrollSoon() {
+  if (placeSaveTimer) return;
+  placeSaveTimer = setTimeout(function () { placeSaveTimer = 0; savePlaceScroll(); }, 250);
+}
+
+function restorePlaceScroll() {
+  var saved;
+  try { saved = placeScrollMap()[placeScrollKey()]; } catch (e) { return; }
+  if (!saved) return;
+  if (saved.y) {
+    setTimeout(function () { window.scrollTo(0, saved.y); }, 120);
+    setTimeout(function () { window.scrollTo(0, saved.y); }, 600);
+  }
+  if (saved.inner && placeNode) {
+    var apply = function () {
+      var f = lessonFrameEl();
+      try { if (f && f.contentWindow) f.contentWindow.scrollTo(0, saved.inner); } catch (e) { /* تجاهل */ }
+    };
+    setTimeout(apply, 250);
+    setTimeout(apply, 900);
+    setTimeout(apply, 1800);
+  }
+}
+
+/* التمرير جوه الدرس بيحصل في الإطار نفسه، فبنسمع عليه بعد كل تحميل،
+   وبنرجّع الموضع المحفوظ بعد ما المستند يخلص تحميل. */
+function bindLessonFrameScroll() {
+  var f = lessonFrameEl();
+  if (!f || f.getAttribute('data-place-scroll') === '1') return;
+  f.setAttribute('data-place-scroll', '1');
+  f.addEventListener('load', function () {
+    try { if (f.contentWindow) f.contentWindow.addEventListener('scroll', savePlaceScrollSoon, { passive: true }); } catch (e) { /* تجاهل */ }
+    restorePlaceScroll();
+  });
+}
+window.addEventListener('scroll', savePlaceScrollSoon, { passive: true });
+window.addEventListener('pagehide', savePlaceScroll);
+bindLessonFrameScroll();
+
 NavBack.init({ root: 'home', onRoute: applyRoute });
 
 /* ===== بعد الشاشة الافتتاحية ===== */
@@ -598,9 +681,7 @@ startPlatformSession();
   } else if (view === 'pomodoro') {
     NavBack.navigate('pomodoro');
   }
-  if (location.search && !new URLSearchParams(location.search).get('node')) {
-    history.replaceState(history.state, '', location.pathname);
-  }
+  syncPlaceUrl();
 });
 
 /* ===== عرض الدرس ===== */
@@ -724,11 +805,18 @@ window.doLogout = async () => {
 // زر الرجوع يستدعي هذه الدالة عند الرجوع أو التنقل
 function applyRoute(key) {
   if (key && key.startsWith('content:')) {
+    var lvl = key.slice('content:'.length) || 'root';
+    placeView = 'content';
+    placeSubject = (lvl === 'root') ? '' : lvl;
     showView('content');
-    renderLevel(key.slice('content:'.length) || 'root');
+    renderLevel(lvl);
   } else {
+    placeView = key || 'home';
+    placeSubject = '';
     showView(key || 'home');
   }
+  syncPlaceUrl();
+  restorePlaceScroll();
 }
 
 function showView(view) {
@@ -747,10 +835,9 @@ function showView(view) {
 /* التبويب بيكتب نفسه في العنوان، عشان لينك الصفحة يفتح نفس التبويب
    والريفريش يرجع لنفس المكان. */
 function setViewUrl(view) {
-  try {
-    const q = (view && view !== 'home') ? '?view=' + view : '';
-    history.replaceState(history.state, '', location.pathname + q);
-  } catch (e) { /* تجاهل */ }
+  placeView = view || 'home';
+  placeSubject = '';
+  syncPlaceUrl();
 }
 
 window.switchView = function(view) {
@@ -1117,6 +1204,10 @@ function showPlayerMessage(text) {
 /* ===== فتح المشغل ===== */
 function openPlayer(node) {
   currentLessonNodeId = node.id;
+  placeNode = node.id;
+  syncPlaceUrl();
+  bindLessonFrameScroll();
+  restorePlaceScroll();
   startContentSession(node);
   document.getElementById('playerTitle').textContent = node.title || 'المحتوى';
   document.getElementById('lessonPlayer').classList.add('active');
@@ -1559,6 +1650,9 @@ window.closePlayer = function() {
 function hidePlayer() {
   const lp = document.getElementById('lessonPlayer');
   if (!lp.classList.contains('active')) return;
+
+  placeNode = '';
+  syncPlaceUrl();
 
   // 1) حفظ التقدم أولاً، وهو ما يحسب الفيديو المكتمل قبل المزامنة
   saveVideoProgress();
