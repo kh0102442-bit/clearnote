@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#152741">
-<title>ClearNote — حول البرنامج</title>
+<title>ClearNote — حول المنصة</title>
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,32 +13,50 @@
 <style>
 :root{--navy:#152741;--navy-2:#1e3a5f;--gold:#c9a24a;--bg:#f5f7fb;--card:#ffffff;--line:#e4e8f0;--text:#1d2a3d;--muted:#6b7689;--font:'El Messiri','Segoe UI',Tahoma,sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.8;-webkit-font-smoothing:antialiased;min-height:100vh}
+body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.8;-webkit-font-smoothing:antialiased;min-height:100vh;min-height:100dvh}
 .top{position:sticky;top:0;z-index:10;background:var(--navy);color:#fff;display:flex;align-items:center;gap:12px;padding:14px 18px;padding-top:calc(14px + env(safe-area-inset-top))}
 .back{width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;display:grid;place-items:center;cursor:pointer;font-size:16px;flex-shrink:0}
 .back:hover{background:rgba(255,255,255,.22)}
 .top h1{font-size:18px;font-weight:600}
-main{max-width:720px;margin:0 auto;padding:24px 18px 48px}
-.hero{background:linear-gradient(135deg,var(--navy),var(--navy-2));color:#fff;border-radius:18px;padding:32px 24px;text-align:center;margin-bottom:20px}
-.logo{font-size:30px;font-weight:700;letter-spacing:.5px}
+main{max-width:760px;margin:0 auto;padding:24px 18px 48px}
+.hero{background:linear-gradient(135deg,var(--navy),var(--navy-2));color:#fff;border-radius:18px;padding:36px 24px;text-align:center;margin-bottom:20px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto -40px -60px auto;width:180px;height:180px;background:radial-gradient(circle,rgba(201,162,74,.25),transparent 70%);border-radius:50%}
+.logo{font-size:32px;font-weight:700;letter-spacing:.5px}
 .logo span{color:var(--gold)}
-.hero p{opacity:.92;margin-top:8px;font-size:15px}
-.section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
-.section h2{font-size:17px;margin-bottom:10px;color:var(--navy)}
-.section p{font-size:15px}
+.hero .tagline{opacity:.95;margin-top:10px;font-size:15px;max-width:520px;margin-inline:auto}
+.hero .badge{display:inline-block;margin-top:14px;font-size:12px;font-weight:600;color:var(--gold);border:1px solid rgba(201,162,74,.5);padding:5px 14px;border-radius:999px;background:rgba(201,162,74,.08)}
+.section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:16px}
+.section h2{font-size:18px;margin-bottom:10px;color:var(--navy);display:flex;align-items:center;gap:8px}
+.section h2 i{color:var(--gold);font-size:16px}
+.section p{font-size:15px;color:var(--text)}
+.section p + p{margin-top:8px}
+.highlight{border-right:4px solid var(--gold);background:#fbf8ef;padding:14px 16px;border-radius:10px;font-size:15px;margin-top:12px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.feat{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fbfcfe}
-.feat i{color:var(--gold);font-size:18px;margin-bottom:6px}
-.feat h3{font-size:15px;color:var(--navy);margin-bottom:2px}
-.feat p{font-size:13px;color:var(--muted)}
+.feat{border:1px solid var(--line);border-radius:14px;padding:16px;background:#fbfcfe;transition:.2s}
+.feat:hover{border-color:var(--gold);transform:translateY(-2px)}
+.feat i{color:var(--gold);font-size:20px;margin-bottom:8px}
+.feat h3{font-size:15px;color:var(--navy);margin-bottom:4px}
+.feat p{font-size:13px;color:var(--muted);line-height:1.7}
+.steps{list-style:none;counter-reset:step}
+.steps li{position:relative;padding:12px 44px 12px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.steps li:last-child{border-bottom:0}
+.steps li::before{counter-increment:step;content:counter(step);position:absolute;right:0;top:12px;width:28px;height:28px;border-radius:50%;background:var(--navy);color:var(--gold);display:grid;place-items:center;font-size:13px;font-weight:700}
 .values{list-style:none}
-.values li{padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.values li{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
 .values li:last-child{border-bottom:0}
 .values i{color:var(--gold);margin-left:8px}
+.audience{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+.aud{border:1px solid var(--line);border-radius:14px;padding:16px;background:#fbfcfe}
+.aud i{color:var(--gold);font-size:20px;margin-bottom:8px}
+.aud h3{font-size:15px;color:var(--navy);margin-bottom:4px}
+.aud p{font-size:13px;color:var(--muted)}
+.cta{display:flex;align-items:center;justify-content:space-between;gap:12px;text-decoration:none;color:#fff;font-weight:600;border-radius:14px;padding:16px 18px;font-size:15px;background:linear-gradient(135deg,var(--navy),var(--navy-2));margin-bottom:12px}
+.cta small{display:block;color:rgba(255,255,255,.75);font-weight:400;font-size:13px}
+.cta i.fa-chevron-left{color:var(--gold)}
 .more{display:flex;align-items:center;justify-content:space-between;gap:12px;text-decoration:none;color:var(--navy);font-weight:600;border:1px dashed var(--gold);border-radius:14px;padding:14px 16px;font-size:15px;background:var(--card)}
 .more small{display:block;color:var(--muted);font-weight:400;font-size:13px}
 .foot{text-align:center;color:var(--muted);font-size:13px;margin-top:24px}
-@media (max-width:520px){.grid{grid-template-columns:1fr}}
+@media (max-width:520px){.grid,.audience{grid-template-columns:1fr}}
 </style>
 <link rel="stylesheet" href="css/ui.css">
 <script src="js/ui.js" defer></script>
@@ -133,40 +151,97 @@ main{max-width:720px;margin:0 auto;padding:24px 18px 48px}
 })();
 </script>
 
+
 <header class="top">
   <button class="back" id="backBtn" aria-label="رجوع"><i class="fa-solid fa-arrow-right"></i></button>
-  <h1>حول البرنامج</h1>
+  <h1>حول المنصة</h1>
 </header>
 
 <main>
+
+  <!-- الهوية والوعد -->
   <section class="hero">
     <div class="logo">Clear<span>Note</span></div>
-    <p>منصة تعليمية تجمع الطالب بمادته وبزملائه، لتكون المذاكرة أوضح وأسهل.</p>
+    <p class="tagline">منصّة تعليمية تجمع كل ما تحتاجه لدراسة الطب البيطري في مكان واحد — محتوى موثوق، ومجتمع يذاكر معك، وأدوات تُبقي تركيزك حيث يجب.</p>
+    <span class="badge">الدفعة الأولى · كلية الطب البيطري</span>
   </section>
 
+  <!-- المشكلة التي نحلها -->
   <section class="section">
-    <h2>رسالتنا</h2>
-    <p>نؤمن أن التعلم الجيد يبدأ بالوضوح: محتوى منظم، وتواصل سهل بين الطلاب، وأدوات تساعد على التركيز. هدفنا أن يجد كل طالب ما يحتاجه في مكان واحد.</p>
+    <h2><i class="fa-solid fa-bullseye"></i> لماذا وُجدت ClearNote؟</h2>
+    <p>نعرف جيدًا كيف تبدو رحلة طالب الطب البيطري: محاضرات متفرقة، ملفات متناثرة بين مجموعات لا تُحصى، وفيديوهات مفيدة يضيع رابطها بين مئات الرسائل. الوقت الذي يُفترض أن يُصرف على الفهم، يُصرف على البحث والتجميع.</p>
+    <p>لذلك بنينا ClearNote لتكون <strong>نقطة التقاء واحدة</strong>: كل ما يخصّ مادتك — من ملخصات وأسئلة ومصطلحات ومراجعات — يجتمع في مكان واحد منظّم، فلا تشتّت ولا تكرار.</p>
+    <div class="highlight">هدفنا بسيط: أن تفتح المنصّة فتجد ما تحتاجه، لا أن تبحث عنه.</div>
   </section>
 
+  <!-- ما الذي يميّزنا -->
   <section class="section">
-    <h2>ماذا تجد في ClearNote؟</h2>
+    <h2><i class="fa-solid fa-gem"></i> ما الذي يميّز محتوى ClearNote؟</h2>
+    <p>لا نجمع المحتوى لمجرد الجمع. كل مادة تمرّ برحلة تحقّق قبل أن تصل إليك:</p>
+    <ol class="steps">
+      <li>جمع المحتوى من <strong>مصادر موثوقة</strong> ومعتمدة في تخصصه.</li>
+      <li>إعادة صياغته على يد <strong>فريق متخصص</strong> إلى ملفات مذاكرة واضحة ومنظّمة.</li>
+      <li><strong>مراجعة المحتوى</strong> والتأكد من دقّة المعلومة ومستوى الشرح.</li>
+      <li>إرفاق <strong>أسئلة اختبارية</strong> تقيس الفهم والحفظ والقدرة على التطبيق، بصياغة جديدة مستوحاة من بنوك أسئلة سابقة.</li>
+      <li>إضافة <strong>ملخصات مكثفة</strong> و<strong>مصطلحات مشروحة</strong> و<strong>اختبارات ومراجعات مقسّمة</strong> تُيسّر المراجعة قبل الامتحان.</li>
+    </ol>
+  </section>
+
+  <!-- ما تجده داخل المنصة -->
+  <section class="section">
+    <h2><i class="fa-solid fa-layer-group"></i> ماذا تجد داخل المنصة؟</h2>
     <div class="grid">
-      <div class="feat"><i class="fa-solid fa-book-open"></i><h3>المحتوى الدراسي</h3><p>المواد والمحاضرات والملفات مرتبة حسب المادة.</p></div>
-      <div class="feat"><i class="fa-solid fa-comments"></i><h3>الدردشات</h3><p>تواصل مع زملائك، وأرسل الملفات والصور بسهولة.</p></div>
-      <div class="feat"><i class="fa-solid fa-stopwatch"></i><h3>بومودورو</h3><p>مؤقت تركيز يساعدك على المذاكرة بإيقاع منتظم.</p></div>
-      <div class="feat"><i class="fa-solid fa-user-shield"></i><h3>ملف شخصي تتحكم فيه</h3><p>أنت تحدد ما يراه الآخرون من بياناتك.</p></div>
+      <div class="feat"><i class="fa-solid fa-book-open"></i><h3>محتوى دراسي منظّم</h3><p>ملخصات، أسئلة، مصطلحات، ومراجعات مقسّمة حسب المادة — وفي مكان واحد.</p></div>
+      <div class="feat"><i class="fa-solid fa-circle-play"></i><h3>فيديوهات منتقاة</h3><p>شروحات مرئية مجمّعة بعناية، بدل البحث عنها في كل مرة.</p></div>
+      <div class="feat"><i class="fa-solid fa-comments"></i><h3>مجتمع متكامل</h3><p>دردشة فردية، مجموعات، قنوات، وغرف مذاكرة — لتذاكر مع من يشاركك الطريق.</p></div>
+      <div class="feat"><i class="fa-solid fa-chalkboard-user"></i><h3>تواصل مع الدكتور</h3><p>اطرح سؤالك مباشرة، وابتعد عن ضياع الاستفسار بين رسائل المجموعات.</p></div>
+      <div class="feat"><i class="fa-solid fa-stopwatch"></i><h3>بومودورو</h3><p>مؤقّت تركيز يساعدك على المذاكرة بإيقاع منتظم دون تشتّت.</p></div>
+      <div class="feat"><i class="fa-solid fa-newspaper"></i><h3>منشورات وملفات شخصية</h3><p>شارك ما يفيد زملاءك، وتعرّف على من يشاركك الاهتمام داخل دفعتك.</p></div>
+      <div class="feat"><i class="fa-solid fa-user-shield"></i><h3>خصوصية تحت سيطرتك</h3><p>أنت من يحدد ما يراه الآخرون من بياناتك — لا أكثر.</p></div>
+      <div class="feat"><i class="fa-solid fa-mobile-screen"></i><h3>يعمل حيث أنت</h3><p>تجربة سلسة على الهاتف والكمبيوتر، بنفس البساطة.</p></div>
     </div>
   </section>
 
+  <!-- لمن هذه المنصة -->
   <section class="section">
-    <h2>مبادئنا</h2>
+    <h2><i class="fa-solid fa-users"></i> لمن صُنعت ClearNote؟</h2>
+    <div class="audience">
+      <div class="aud">
+        <i class="fa-solid fa-user-graduate"></i>
+        <h3>للطالب</h3>
+        <p>لأنك تستحق أن تذاكر بذكاء لا أن تُرهق نفسك في البحث عن المعلومة.</p>
+      </div>
+      <div class="aud">
+        <i class="fa-solid fa-user-doctor"></i>
+        <h3>للدكتور</h3>
+        <p>لأن الوصول إلى طلابك وتوجيههم أصبح مباشرًا وأسهل من أي وقت مضى.</p>
+      </div>
+    </div>
+    <div class="highlight">نحن لا نبني منصّة محتوى فقط، بل <strong>مجتمعًا تعليميًا</strong> يكبر معك عامًا بعد عام.</div>
+  </section>
+
+  <!-- المبادئ -->
+  <section class="section">
+    <h2><i class="fa-solid fa-compass"></i> مبادئنا</h2>
     <ul class="values">
-      <li><i class="fa-solid fa-check"></i>خصوصيتك أولاً: لا يظهر أي حقل من بياناتك إلا بالقدر الذي تختاره.</li>
-      <li><i class="fa-solid fa-check"></i>بساطة في الاستخدام على الهاتف والكمبيوتر.</li>
-      <li><i class="fa-solid fa-check"></i>تركيز على الدراسة قبل أي شيء آخر.</li>
+      <li><i class="fa-solid fa-check"></i><strong>الدقة أولًا:</strong> لا يُنشر محتوى قبل أن يمرّ على مراجعة متخصصة.</li>
+      <li><i class="fa-solid fa-check"></i><strong>خصوصيتك مصانة:</strong> لا يظهر من بياناتك إلا ما تختار إظهاره.</li>
+      <li><i class="fa-solid fa-check"></i><strong>البساطة في التصميم:</strong> أدوات واضحة، لا تعقيد ولا تشتيت.</li>
+      <li><i class="fa-solid fa-check"></i><strong>الدراسة أولًا:</strong> كل ما نضيفه يخدم هدفًا واحدًا — أن تذاكر أفضل.</li>
     </ul>
   </section>
+
+  <!-- نظرة إلى الأمام -->
+  <section class="section">
+    <h2><i class="fa-solid fa-seedling"></i> نظرة إلى الأمام</h2>
+    <p>نبدأ اليوم بالدفعة الأولى في كلية الطب البيطري، لأننا نؤمن أن البداية الصحيحة تُصنع بالتركيز لا بالانتشار. وبينما ننمو ونكتسب خبرة منكم، ستتوسّع المنصّة تدريجيًا لتشمل تخصصات ودفعات أخرى — بنفس المعايير، وبنفس الوعد: محتوى يستحق ثقتك، ومجتمع يستحق وقتك.</p>
+  </section>
+
+  <!-- دعوة للفعل -->
+  <a class="cta" href="app.html">
+    <span><i class="fa-solid fa-arrow-left"></i> ابدأ الآن<small>ادخل إلى ClearNote وابدأ رحلتك الدراسية</small></span>
+    <i class="fa-solid fa-chevron-left"></i>
+  </a>
 
   <a class="more" href="support.html">
     <span><i class="fa-solid fa-life-ring"></i> تحتاج مساعدة؟<small>تواصل مع فريق الدعم الفني</small></span>
