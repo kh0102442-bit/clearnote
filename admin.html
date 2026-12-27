@@ -4169,7 +4169,7 @@ function mrLeastBody(list) {
   const body = list.map(x => `<tr><td><strong>${escapeHtml(x.title)}</strong></td><td>${mrNum(x.opens)}</td></tr>`).join("");
   return `<div class="mr-table-wrap"><table class="mr-table">
     <thead><tr><th>الدرس</th><th>الفتحات</th></tr></thead><tbody>${body}</tbody>
-  </table></div>` + mrNote("تشمل الدروس والفيديوهات فقط. الدقائق تتسجّل أثناء تشغيل فيديو مدمج في الصفحة، فالفيديوهات اللي بتتفتح على يوتيوب تظهر من غير دقائق.");
+  </table></div>` + mrNote("تشمل الدروس والفيديوهات فقط. الدقائق تتسجّل أثناء تشغيل الفيديو داخل الصفحة، سواء فيديو المنصة أو يوتيوب، وتقف لما الفيديو يقف أو الصفحة تختفي. الدروس اللي ملهاش فيديو بتظهر من غير دقائق.");
 }
 function mrOnlineBody(v) {
   const names = (v.list || []).slice(0, 30)
