@@ -1309,37 +1309,53 @@ function startMedia(url, title, mediaType) {
     // عنصر جديد لكل فيديو يوتيوب، حتى لا يتعطل التشغيل التالي
     ytContainer.innerHTML = '<div id="ytMount" style="width:100%;height:100%"></div>';
 
-    if (!window.YT || !window.YT.Player) {
-      showToast('جاري تحميل مشغل يوتيوب...', 'error');
-      return;
-    }
-
-    ytPlayer = new YT.Player('ytMount', {
-      videoId: ytId,
-      playerVars: {
-        'autoplay': 0, 'controls': 0, 'disablekb': 1, 'modestbranding': 1,
-        'rel': 0, 'showinfo': 0, 'origin': window.location.origin, 'playsinline': 1
-      },
-      events: {
-        'onReady': (event) => {
-          event.target.setPlaybackRate(1);
-          currentVideoDuration = event.target.getDuration();
-          event.target.seekTo(currentLocalProgress, true);
-          updateSeekBar(currentLocalProgress, currentVideoDuration);
-          startProgressTracker();
+    /* مشغل يوتيوب: لو سكربت يوتيوب لسه ماجاش، بنستناه شوية بدل ما الدرس
+       يقف على طول. قبل كده كان بيطلع رسالة وخلاص، فالدرس مايتشغّلش أصلاً
+       ومايتسجلش له أي وقت. */
+    const ytToken = ++mediaStartToken;
+    const mountYouTube = () => {
+      if (ytToken !== mediaStartToken) return;              // الطالب فتح فيديو تاني
+      if (!document.getElementById('ytMount')) return;       // المشغل اتقفل
+      ytPlayer = new YT.Player('ytMount', {
+        videoId: ytId,
+        playerVars: {
+          'autoplay': 0, 'controls': 0, 'disablekb': 1, 'modestbranding': 1,
+          'rel': 0, 'showinfo': 0, 'origin': window.location.origin, 'playsinline': 1
         },
-        'onStateChange': (event) => {
-          if (event.data == YT.PlayerState.PLAYING) {
-            document.getElementById('ccPlayBtn').innerHTML = '<i class="fas fa-pause"></i>';
+        events: {
+          'onReady': (event) => {
+            event.target.setPlaybackRate(1);
             currentVideoDuration = event.target.getDuration();
+            event.target.seekTo(currentLocalProgress, true);
+            updateSeekBar(currentLocalProgress, currentVideoDuration);
             startProgressTracker();
-          } else if (event.data == YT.PlayerState.PAUSED || event.data == YT.PlayerState.ENDED) {
-            document.getElementById('ccPlayBtn').innerHTML = '<i class="fas fa-play"></i>';
-            saveVideoProgress();
+          },
+          'onStateChange': (event) => {
+            if (event.data == YT.PlayerState.PLAYING) {
+              document.getElementById('ccPlayBtn').innerHTML = '<i class="fas fa-pause"></i>';
+              currentVideoDuration = event.target.getDuration();
+              startProgressTracker();
+            } else if (event.data == YT.PlayerState.PAUSED || event.data == YT.PlayerState.ENDED) {
+              document.getElementById('ccPlayBtn').innerHTML = '<i class="fas fa-play"></i>';
+              saveVideoProgress();
+            }
           }
         }
-      }
-    });
+      });
+    };
+
+    if (window.YT && window.YT.Player) {
+      mountYouTube();
+    } else {
+      showToast('جاري تحميل مشغل يوتيوب...', 'error');
+      let ytTries = 0;
+      const ytTimer = setInterval(() => {
+        ytTries++;
+        if (ytToken !== mediaStartToken || !document.getElementById('ytMount')) { clearInterval(ytTimer); return; }
+        if (window.YT && window.YT.Player) { clearInterval(ytTimer); mountYouTube(); }
+        else if (ytTries >= 40) { clearInterval(ytTimer); }   // 10 ثواني وخلاص
+      }, 250);
+    }
   } else {
     html5Player.style.display = 'block';
     html5Player.src = url;
@@ -1371,6 +1387,7 @@ function startMedia(url, title, mediaType) {
 // يتابع الجزء 5 مباشرة: أزرار التحكم والتقدم وملء الشاشة
   /* ===== متغيرات إضافية للمشغل ===== */
 let lastProgressSave = 0;          // آخر ثانية تم فيها حفظ التقدم
+let mediaStartToken = 0;           // يمنع تركيب مشغل يوتيوب بعد ما الطالب يغيّر الفيديو
 
 /* ===== أدوات مساعدة للمشغل ===== */
 function isYouTubeActive() {
@@ -1659,6 +1676,7 @@ function hidePlayer() {
 
   // 2) إيقاف التتبع وخروج ملء الشاشة
   if (progressInterval) { clearInterval(progressInterval); progressInterval = null; }
+  releasePlayLock();
   if (document.fullscreenElement || document.webkitFullscreenElement) exitNativeFullscreen();
   leaveForceFullscreen(document.getElementById('videoWrapper'));
 
@@ -1712,6 +1730,44 @@ function cairoDateKey(d = new Date()) {
   }).formatToParts(d);
   const get = (t) => parts.find(p => p.type === t).value;
   return `${get('year')}-${get('month')}-${get('day')}`;
+}
+
+// ---------- قفل التشغيل بين التابات ----------
+// تاب واحد بس بيحسب وقت الدرس في اللحظة الواحدة. التاب اللي بيشغّل بيمسك
+// قفل في localStorage ويجدده كل ثانية، وأي تاب تاني شايف القفل متجدد في
+// آخر 8 ثواني مايحسبش. ولما التاب يخفى أو يتقفل بيسيب القفل فوراً.
+const CN_TAB_ID = (function () {
+  try {
+    let id = sessionStorage.getItem('cn_tab_id');
+    if (!id) {
+      id = Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+      sessionStorage.setItem('cn_tab_id', id);
+    }
+    return id;
+  } catch (e) { return 'tab-' + Math.random().toString(36).slice(2, 8); }
+})();
+const PLAY_LOCK_KEY = 'cn_play_lock';
+const PLAY_LOCK_MS = 8000;
+
+function readPlayLock() {
+  try { return JSON.parse(localStorage.getItem(PLAY_LOCK_KEY) || 'null'); } catch (e) { return null; }
+}
+
+// الثانية دي تتحسب ولا لأ؟ (الصفحة ظاهرة + التاب ده هو اللي ماسك التشغيل)
+function contentPlaybackAllowed() {
+  if (document.visibilityState && document.visibilityState !== 'visible') return false;
+  const now = Date.now();
+  const lock = readPlayLock();
+  if (lock && lock.tab !== CN_TAB_ID && (now - (Number(lock.at) || 0)) < PLAY_LOCK_MS) return false;
+  try { localStorage.setItem(PLAY_LOCK_KEY, JSON.stringify({ tab: CN_TAB_ID, at: now })); } catch (e) {}
+  return true;
+}
+
+function releasePlayLock() {
+  const lock = readPlayLock();
+  if (lock && lock.tab === CN_TAB_ID) {
+    try { localStorage.removeItem(PLAY_LOCK_KEY); } catch (e) {}
+  }
 }
 
 // هل الفيديو أو الصوت يعمل الآن؟
@@ -1915,7 +1971,10 @@ setInterval(() => {
     }
   }
 
-  if (contentTrack && contentTrack.ref && isPlaybackRunning()) {
+  /* وقت الدرس يتحسب بس والفيديو شغال فعلاً والصفحة ظاهرة: لو الطالب قفل
+     الشاشة أو راح لتاب تاني، الصوت ممكن يفضل شغال بس الوقت مايزيدش.
+     والقفل بين التابات يمنع تابين على نفس الدرس من مضاعفة الدقايق. */
+  if (contentTrack && contentTrack.ref && isPlaybackRunning() && contentPlaybackAllowed()) {
     contentTrack.pendingSec += 1;
     rollTrackIfFull('content');
   }
@@ -1925,9 +1984,9 @@ setInterval(() => {
 
 // حفظ فوري عند إخفاء الصفحة أو إغلاقها
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden') flushAllTracks();
+  if (document.visibilityState === 'hidden') { releasePlayLock(); flushAllTracks(); }
 });
-window.addEventListener('pagehide', flushAllTracks);
+window.addEventListener('pagehide', () => { releasePlayLock(); flushAllTracks(); });
 
 // ---------- المزامنة (تُستدعى من hidePlayer ومن مؤقت التشغيل) ----------
 function syncStatsToFirebase() {
