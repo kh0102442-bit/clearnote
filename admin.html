@@ -493,7 +493,7 @@ import {
 
 import {
   collection, getDocs, getDoc, addDoc, doc, updateDoc, deleteDoc, query, where,
-  serverTimestamp, writeBatch
+  serverTimestamp, writeBatch, orderBy, limit
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 // تبويب الاستعادة محتاج deleteField لمسح اللينك بعد ما يتبعت
@@ -3805,19 +3805,21 @@ function mrKpisHTML(k) {
   const entryBig = mode === "opens" ? mrNum(v("opens")) : mrNum(v("entries"));
   const entryLabel = mode === "opens" ? "فتحات" : "زيارات";
   const entrySub = mode === "both" && v("opens") !== null
-    ? `<span class="mr-kpi-sub">فتحات ${mrNum(v("opens"))}</span>`
+    ? `<span class="mr-kpi-sub">فتحات الصفحة ${mrNum(v("opens"))}</span>`
     : "";
   // وسيط الجلسة هو الرقم الكبير لأنه مايتسحبش بجلسة واحدة طويلة، والمتوسط في السطر الصغير
   const med = v("medianSessionMinutes");
   const avg = v("avgSessionMinutes");
   const medVal = med === null ? "—" : mrMin(med);
-  const medNote = avg === null ? "<small>لكل جلسة</small>" : `<small>الوسيط · المتوسط ${mrMin(avg)}</small>`;
+  const medNote = avg === null
+    ? "<small>لكل زيارة فيها وقت مسجّل</small>"
+    : `<small>المتوسط ${mrMin(avg)}</small>`;
   const items = [
     ["fa-door-open", entryLabel, entryBig + entrySub, `<small>${delta === null ? "لا توجد فترة سابقة للمقارنة" : `<span class="${dCls}">${dHtml}</span> ${escapeHtml(prevLabel)}`}</small>`],
-    ["fa-user-check", "طلاب نشطون", mrNum(v("activeStudents")), "<small>طالب دخل خلال الفترة</small>"],
+    ["fa-user-check", "طلاب نشطون", mrNum(v("activeStudents")), "<small>طالب · بدون الإدارة والأطباء</small>"],
     ["fa-hourglass-half", "دقائق المذاكرة", mrMin(v("studyMinutes")), "<small>وقت الحضور في المنصة</small>"],
-    ["fa-stopwatch", "متوسط الجلسة", medVal, medNote],
-    ["fa-file-lines", "ملفات مفتوحة", mrNum(v("filesOpened")), "<small>فتحة ملف أو درس</small>"]
+    ["fa-stopwatch", "وسيط الجلسة", medVal, medNote],
+    ["fa-file-lines", "دروس مفتوحة", mrNum(v("filesOpened")), "<small>فتحة درس</small>"]
   ];
   return `<div class="mr-kpis">${items.map(([icon, label, val, note]) =>
     `<div class="mr-kpi"><i class="fa-solid ${icon}"></i><b>${val}</b><span>${label}</span>${note}</div>`
@@ -3987,6 +3989,26 @@ async function mrLoadWindows(uids, seq) {
     month: [mrMidnight(mrAddDays(today, -29)), now]
   };
   const keys = Object.keys(ranges);
+  // محرك 1.3: قراءة واحدة تُحسب منها الأربعة (أرقام من نفس اللحظة، وقراءات أقل).
+  // لو نسخة قديمة من المحرك لسه متخزنة في المتصفح، نرجع للطريقة القديمة.
+  if (typeof window.MarsadSource.windows === "function") {
+    try {
+      const res = await window.MarsadSource.windows({
+        ranges: keys.map(k => ({ key: k, from: ranges[k][0], to: ranges[k][1] })),
+        uids
+      });
+      if (seq !== mr.seq) return;
+      const out = {};
+      keys.forEach(k => {
+        const r = res && res[k];
+        out[k] = r && Number.isFinite(Number(r.entries)) ? Number(r.entries) : null;
+      });
+      mr.windows = out;
+      return;
+    } catch (e) {
+      console.error("المرصد - نوافذ الدخول", e);
+    }
+  }
   const results = await Promise.allSettled(keys.map(k =>
     window.MarsadSource.summary({ from: ranges[k][0], to: ranges[k][1], uids })
   ));
@@ -4130,32 +4152,35 @@ function mrRetentionBody(v) {
       return `<div class="mr-bar-row"><span>${label}</span><div class="mr-bar"></div><b>لا توجد بيانات كافية</b></div>`;
     }
     const p = Math.round(x.rate);
-    const small = x.small ? ` · <span class="mr-down">عيّنة صغيرة (${mrNum(x.cohort)})</span>` : "";
+    const small = x.small ? ` · عيّنة صغيرة (${mrNum(x.cohort)})` : "";
     return `<div class="mr-bar-row"><span>${label}</span><div class="mr-bar"><i style="width:${p}%"></i></div><b>${p}%</b></div>
       ${mrNote(`عاد ${mrNum(x.back)} من ${mrNum(x.cohort)} طالباً أنشأوا حسابهم في تلك الفترة${small}`)}`;
   };
   const basis = v && v.basis === "createdAt"
     ? mrNote("العيّنة: طلاب جدد حسب تاريخ إنشاء الحساب، مش أي طالب كان نشط في الفترة.")
     : "";
-  return basis + row("بعد أسبوع", v.week) + row("بعد شهر", v.month);
+  const skip = v && v.skippedNoDate
+    ? mrNote(`${mrNum(v.skippedNoDate)} حساب من غير تاريخ إنشاء خارج العينة.`)
+    : "";
+  return basis + skip + row("بعد أسبوع", v.week) + row("بعد شهر", v.month);
 }
 function mrLeastBody(list) {
   if (!list.length) return mrEmpty("لا توجد دروس لعرضها");
   const body = list.map(x => `<tr><td><strong>${escapeHtml(x.title)}</strong></td><td>${mrNum(x.opens)}</td></tr>`).join("");
   return `<div class="mr-table-wrap"><table class="mr-table">
     <thead><tr><th>الدرس</th><th>الفتحات</th></tr></thead><tbody>${body}</tbody>
-  </table></div>` + mrNote("تشمل الدروس والفيديوهات فقط. ملفات PDF والصور لم تُربط بالتتبع بعد.");
+  </table></div>` + mrNote("تشمل الدروس والفيديوهات فقط. الدقائق تتسجّل أثناء تشغيل فيديو مدمج في الصفحة، فالفيديوهات اللي بتتفتح على يوتيوب تظهر من غير دقائق.");
 }
 function mrOnlineBody(v) {
   const names = (v.list || []).slice(0, 30)
     .map(x => `<span class="mr-chip-s">${escapeHtml(x.name || "—")}</span>`).join("");
   return `<div class="mr-big"><b>${mrNum(v.count)}</b><span>طالب في المنصة الآن</span></div>
     ${names ? `<div class="mr-chip-list">${names}</div>` : mrEmpty("لا أحد متصل الآن")}
-    ${mrNote("تقريبي بدقة 5 دقائق.")}`;
+    ${mrNote(`تقريبي بدقة ${mrNum(v.windowMinutes || 6)} دقائق.`)}`;
 }
 function mrInactiveBody(v) {
   const list = v.list || [];
-  const away = `قبل أكثر من ${mrNum(v.lookbackDays || 30)} يوماً`;
+  const away = `من غير جلسات في آخر ${mrNum(v.lookbackDays || 30)} يوماً`;
   if (!list.length) return mrEmpty("لا يوجد طلاب غير نشطين في هذه المدة");
   const rows = list.slice(0, MR_LIST_LIMIT).map(x => `<tr>
       <td><strong>${escapeHtml(x.name || "طالب")}</strong></td>
@@ -4165,8 +4190,8 @@ function mrInactiveBody(v) {
   const more = list.length > MR_LIST_LIMIT
     ? mrNote(`يعرض أول ${MR_LIST_LIMIT} من ${mrNum(list.length)} طالب`)
     : "";
-  const never = v.neverSeen ? ` · منهم ${mrNum(v.neverSeen)} لم يدخلوا أبداً` : "";
-  return `${mrNote(`عدد غير النشطين: ${mrNum(v.count)}${never}`)}
+  const none = v.noSessions ? ` · منهم ${mrNum(v.noSessions)} من غير أي جلسة مسجّلة في المدة المتاحة` : "";
+  return `${mrNote(`عدد غير النشطين: ${mrNum(v.count)}${none}`)}
     <div class="mr-table-wrap"><table class="mr-table">
       <thead><tr><th>الطالب</th><th>آخر ظهور</th><th></th></tr></thead>
       <tbody>${rows}</tbody>
@@ -4184,6 +4209,9 @@ function mrDiagNotice(d) {
   const g = d && d.diagnostics;
   if (!g) return "";
   const bits = [];
+  if (g.zeroVisits) bits.push(`${mrNum(g.zeroVisits)} زيارة من غير وقت مسجّل، محسوبة في الدخول ومش داخلة في الوسيط`);
+  if (g.nonStudent) bits.push(`${mrNum(g.nonStudent)} حساب نشط مش طالب (إدارة أو حساب محذوف) مش محسوب في عدد الطلاب`);
+  if (g.noDuration) bits.push(`${mrNum(g.noDuration)} وثيقة جلسة من غير ثواني مسجّلة`);
   if (g.capped) bits.push(`${mrNum(g.capped)} جلسة وصلت سقف الـ6 ساعات في وثيقة واحدة`);
   const bad = (Number(g.badStart) || 0) + (Number(g.noUid) || 0);
   if (bad) bits.push(`${mrNum(bad)} وثيقة جلسة غير صالحة تم تجاهلها`);
@@ -4212,6 +4240,14 @@ function mrRenderResults() {
       : mrNotice("جارٍ تهيئة مصدر بيانات المرصد...");
   } else if (d && !d.kpis.entries) {
     notice = mrNotice("لا توجد جلسات مسجلة في هذه الفترة");
+  }
+  // مدى البيانات: اللوحة ما تعرضش "آخر 30 يوماً" كأن عندها 30 يوم سجلات
+  let horizon = "";
+  if (d && d.dataFrom && d.range && Number(d.range.from) < Number(d.dataFrom) - MR_HOUR) {
+    const dt = new Date(Number(d.dataFrom)).toLocaleDateString("ar-EG", {
+      timeZone: MR_TZ, day: "2-digit", month: "2-digit", year: "numeric"
+    });
+    horizon = mrNotice(`السجلات المسجلة تبدأ من ${dt}. الفترة المختارة أطول من كده، فالأرقام على الأيام المتاحة بس.`);
   }
 
   const hoursLabels = Array.from({ length: 24 }, (_, i) => String(i));
@@ -4255,6 +4291,7 @@ function mrRenderResults() {
   box.innerHTML = `
     <div class="mr-results">
       ${notice}
+      ${horizon}
       ${mrKpisHTML(d ? d.kpis : null)}
       ${mrDiagNotice(d)}
       <div class="mr-grid2">
@@ -4293,11 +4330,14 @@ function mrNormalize(s) {
       entriesDelta: pick("entriesDelta"),
       previousLabel: pick("previousLabel"),
       activeStudents: pick("activeStudents"),
+      activeAccounts: pick("activeAccounts"),
       studyMinutes: pick("studyMinutes"),
       avgSessionMinutes: pick("avgSessionMinutes"),
       medianSessionMinutes: pick("medianSessionMinutes"),
       filesOpened: pick("filesOpened")
     },
+    dataFrom: s.dataFrom || null,
+    range: s.range || null,
     diagnostics: s.diagnostics || null,
     hours: Array.from({ length: 24 }, (_, i) => Number(hoursIn[i]) || 0),
     daily: Array.isArray(s.daily) ? s.daily : [],
@@ -4381,7 +4421,10 @@ function mrInstallSource() {
     return;
   }
   try {
-    window.MarsadData.install({ db, collection, query, where, getDocs });
+    const deps = { db, collection, query, where, getDocs };
+    if (typeof orderBy === "function") deps.orderBy = orderBy;
+    if (typeof limit === "function") deps.limit = limit;
+    window.MarsadData.install(deps);
     mr.sourceFailed = false;
   } catch (e) {
     mr.sourceFailed = true;
@@ -4399,7 +4442,7 @@ function mrEnsureSource() {
   if (document.getElementById("mr-data-script")) return;
   const s = document.createElement("script");
   s.id = "mr-data-script";
-  s.src = "js/marsad-data.js";
+  s.src = "js/marsad-data.js?v=1.3";
   s.onload = mrInstallSource;
   s.onerror = () => {
     mr.sourceFailed = true;
@@ -4426,7 +4469,7 @@ function mrCsv(kind) {
   } else if (kind === "inactive") {
     const list = (mrExtraValue("inactive") || {}).list || [];
     rows = [["الاسم", "آخر ظهور"]].concat(
-      list.map(x => [x.name || "", x.lastSeen ? mrTime(mrToMs(x.lastSeen)) : "قبل أكثر من 30 يوماً"])
+      list.map(x => [x.name || "", x.lastSeen ? mrTime(mrToMs(x.lastSeen)) : "من غير جلسات مسجّلة"])
     );
   } else {
     const files = (mr.data && mr.data.topFiles) || [];
